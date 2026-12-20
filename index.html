@@ -1,0 +1,2578 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <title>台北市搜救隊 TPE US&amp;R｜NFPA 2500 / 1006 結構支撐工程模擬系統 v6.0</title>
+  <style>
+    @layer reset, theme, base, layout, components, utilities;
+
+    @layer reset {
+      html, body, h1, h2, h3, h4, p, ul, ol, li, figure, table, button, input, select {
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        box-sizing: border-box;
+      }
+      body, header, main, section, aside, div, nav, article, button, input, select, table, thead, tbody, tr, th, td, ul, li {
+        box-sizing: inherit;
+      }
+    }
+
+    @layer theme {
+      :root {
+        color-scheme: dark;
+        /* Core Tactical CAD Dark Palette */
+        --bg-base: #050a14;
+        --bg-elevated: #0b1424;
+        --bg-panel: rgba(13, 23, 40, 0.92);
+        --bg-panel-header: rgba(16, 29, 50, 0.94);
+        --bg-card: rgba(19, 34, 58, 0.84);
+        --bg-card-hover: rgba(25, 45, 76, 0.96);
+        --bg-input: #07101f;
+        --bg-table-head: #0e1d34;
+        --bg-table-sticky: #102038;
+        --bg-table-hover: rgba(56, 189, 248, 0.07);
+        --bg-formula: rgba(7, 15, 29, 0.9);
+        --bg-blueprint: radial-gradient(circle at 50% 42%, rgba(16, 40, 74, 0.62) 0%, #050c18 88%);
+
+        --border-subtle: rgba(148, 163, 184, 0.16);
+        --border-medium: rgba(148, 163, 184, 0.28);
+        --border-cyan: rgba(56, 189, 248, 0.42);
+        --border-amber: rgba(251, 191, 36, 0.36);
+
+        --accent-cyan: #38bdf8;
+        --accent-cyan-soft: rgba(56, 189, 248, 0.15);
+        --accent-amber: #fbbf24;
+        --accent-amber-soft: rgba(251, 191, 36, 0.16);
+        --accent-emerald: #34d399;
+        --accent-emerald-soft: rgba(52, 211, 153, 0.15);
+        --accent-indigo: #818cf8;
+        --accent-red: #f87171;
+        --accent-red-soft: rgba(248, 113, 113, 0.15);
+
+        --text-main: #f1f5f9;
+        --text-bright: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --text-formula: #fef08a;
+
+        --radius-xl: 14px;
+        --radius-lg: 12px;
+        --radius-md: 9px;
+        --radius-sm: 6px;
+        --shadow-panel: 0 12px 32px -8px rgba(2, 6, 23, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+        --shadow-glow-cyan: 0 0 18px rgba(56, 189, 248, 0.24);
+        --shadow-glow-amber: 0 4px 16px rgba(245, 158, 11, 0.28);
+
+        --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+        --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+
+        --scrollbar-track: #07101e;
+        --scrollbar-thumb: #334e73;
+        scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+        accent-color: var(--accent-cyan);
+      }
+
+      /* 現場日光高對比模式 (Field Daylight Mode) */
+      html[data-theme="light"] {
+        color-scheme: light;
+        --bg-base: #eef3f9;
+        --bg-elevated: #ffffff;
+        --bg-panel: rgba(255, 255, 255, 0.96);
+        --bg-panel-header: rgba(241, 245, 249, 0.98);
+        --bg-card: #f8fafc;
+        --bg-card-hover: #eff6ff;
+        --bg-input: #ffffff;
+        --bg-table-head: #e2e8f0;
+        --bg-table-sticky: #f1f5f9;
+        --bg-table-hover: rgba(2, 132, 199, 0.08);
+        --bg-formula: #fffbeb;
+        --bg-blueprint: radial-gradient(circle at 50% 42%, #0c1f3a 0%, #050c18 90%);
+
+        --border-subtle: rgba(15, 23, 42, 0.13);
+        --border-medium: rgba(15, 23, 42, 0.24);
+        --border-cyan: rgba(2, 132, 199, 0.48);
+        --border-amber: rgba(217, 119, 6, 0.42);
+
+        --accent-cyan: #0284c7;
+        --accent-cyan-soft: rgba(2, 132, 199, 0.12);
+        --accent-amber: #b45309;
+        --accent-amber-soft: rgba(217, 119, 6, 0.14);
+        --accent-emerald: #059669;
+        --accent-emerald-soft: rgba(5, 150, 105, 0.12);
+        --accent-indigo: #4f46e5;
+        --accent-red: #dc2626;
+        --accent-red-soft: rgba(220, 38, 38, 0.1);
+
+        --text-main: #0f172a;
+        --text-bright: #020617;
+        --text-secondary: #334155;
+        --text-muted: #64748b;
+        --text-formula: #78350f;
+
+        --shadow-panel: 0 8px 24px -6px rgba(15, 23, 42, 0.1);
+        --shadow-glow-cyan: 0 2px 12px rgba(2, 132, 199, 0.2);
+
+        --scrollbar-track: #e2e8f0;
+        --scrollbar-thumb: #94a3b8;
+      }
+    }
+
+    @layer base {
+      body {
+        background:
+          radial-gradient(ellipse 75% 48% at 12% -6%, rgba(14, 116, 144, 0.2), transparent),
+          radial-gradient(ellipse 60% 44% at 88% 4%, rgba(217, 119, 6, 0.12), transparent),
+          linear-gradient(rgba(56, 189, 248, 0.022) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(56, 189, 248, 0.022) 1px, transparent 1px),
+          var(--bg-base);
+        background-size: auto, auto, 32px 32px, 32px 32px, auto;
+        color: var(--text-main);
+        font-family: var(--font-sans);
+        min-block-size: 100dvh;
+        line-height: 1.56;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      html[data-theme="light"] body {
+        background:
+          radial-gradient(ellipse 75% 45% at 12% -6%, rgba(2, 132, 199, 0.09), transparent),
+          radial-gradient(ellipse 60% 40% at 88% 4%, rgba(217, 119, 6, 0.08), transparent),
+          var(--bg-base);
+      }
+
+      button, input, select {
+        font-family: inherit;
+      }
+
+      :where(button, input, select, [tabindex="0"]):focus-visible {
+        outline: 2px solid var(--accent-cyan);
+        outline-offset: 2px;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.9em;
+        background: var(--accent-cyan-soft);
+        color: var(--accent-cyan);
+        padding: 0.08em 0.36em;
+        border-radius: 4px;
+      }
+
+      @supports not (scrollbar-color: auto) {
+        ::-webkit-scrollbar {
+          width: 9px;
+          height: 9px;
+        }
+        ::-webkit-scrollbar-track {
+          background: var(--scrollbar-track);
+        }
+        ::-webkit-scrollbar-thumb {
+          background: var(--scrollbar-thumb);
+          border-radius: 999px;
+        }
+      }
+    }
+
+    @layer layout {
+      .app-header {
+        background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-block-end: 1px solid var(--border-subtle);
+        padding-block: 0.72rem;
+        padding-inline: 1.4rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.9rem;
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 40;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: 304px minmax(0, 1fr);
+        gap: 1.15rem;
+        padding: 1.15rem 1.4rem 3rem;
+        max-inline-size: 1880px;
+        margin-inline: auto;
+        align-items: start;
+      }
+
+      @media (max-width: 1100px) {
+        .workspace {
+          grid-template-columns: 1fr;
+          padding-inline: 0.95rem;
+        }
+      }
+
+      .col-center {
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+        min-inline-size: 0;
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.85rem;
+      }
+
+      @media (max-width: 920px) {
+        .kpi-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .cad-stage-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 368px;
+        gap: 1.1rem;
+        align-items: stretch;
+      }
+
+      @media (max-width: 1380px) {
+        .cad-stage-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .bento-two-col {
+        display: grid;
+        grid-template-columns: 1.16fr 0.84fr;
+        gap: 1.1rem;
+        align-items: stretch;
+      }
+
+      @media (max-width: 1280px) {
+        .bento-two-col {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .tab-page-container {
+        max-inline-size: 1880px;
+        margin-inline: auto;
+        padding: 1.15rem 1.4rem 3rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.15rem;
+      }
+
+      [role="tabpanel"][hidden="until-found"],
+      [role="tabpanel"][hidden] {
+        display: none;
+      }
+    }
+
+    @layer components {
+      /* Brand Header */
+      .brand-group {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+      }
+
+      .brand-emblem {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: #060d18;
+        font-family: var(--font-mono);
+        font-weight: 900;
+        font-size: 0.78rem;
+        padding: 0.42rem 0.78rem;
+        border-radius: var(--radius-md);
+        letter-spacing: 0.04em;
+        box-shadow: var(--shadow-glow-amber);
+        white-space: nowrap;
+      }
+
+      .brand-title h1 {
+        font-size: clamp(0.98rem, 0.85rem + 0.55vw, 1.24rem);
+        font-weight: 800;
+        color: var(--text-bright);
+        letter-spacing: 0.015em;
+        line-height: 1.24;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .ver-pill {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 800;
+        padding: 0.12rem 0.5rem;
+        border-radius: 999px;
+        background: var(--accent-emerald-soft);
+        color: var(--accent-emerald);
+        border: 1px solid color-mix(in srgb, var(--accent-emerald) 45%, transparent);
+        letter-spacing: 0.03em;
+      }
+
+      .brand-title p {
+        font-size: 0.74rem;
+        color: var(--text-muted);
+        margin-block-start: 0.14rem;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+      }
+
+      /* Accessible Single-Row Tablist (WCAG 1.4.1 non-color underline + smooth active state) */
+      .main-subtabs-bar {
+        display: inline-flex;
+        align-items: center;
+        background: var(--bg-input);
+        padding: 0.24rem;
+        border-radius: 10px;
+        border: 1px solid var(--border-subtle);
+        gap: 0.22rem;
+        overflow-x: auto;
+        max-inline-size: 100%;
+      }
+
+      .main-subtab-btn {
+        position: relative;
+        flex: none;
+        background: transparent;
+        color: var(--text-muted);
+        border: 1px solid transparent;
+        padding: 0.44rem 0.88rem;
+        border-radius: 7px;
+        font-size: 0.81rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.42rem;
+        transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        white-space: nowrap;
+      }
+
+      .main-subtab-btn:hover:not([aria-selected="true"]) {
+        color: var(--text-bright);
+        background: var(--accent-cyan-soft);
+      }
+
+      .main-subtab-btn[aria-selected="true"] {
+        background: linear-gradient(135deg, var(--accent-cyan-soft), color-mix(in srgb, var(--bg-card) 92%, transparent));
+        color: var(--text-bright);
+        border-color: var(--border-cyan);
+      }
+
+      /* WCAG 1.4.1 non-color active indicator */
+      .main-subtab-btn[aria-selected="true"]::after {
+        content: "";
+        position: absolute;
+        inset-inline: 12%;
+        inset-block-end: 0;
+        border-block-end: 2.5px solid var(--accent-cyan);
+        border-radius: 2px;
+      }
+
+      .subtab-pill {
+        font-family: var(--font-mono);
+        font-size: 0.67rem;
+        font-weight: 800;
+        padding: 0.08rem 0.42rem;
+        border-radius: 4px;
+        background: var(--accent-amber-soft);
+        color: var(--accent-amber);
+      }
+
+      .btn-action {
+        background: var(--bg-card);
+        color: var(--text-main);
+        border: 1px solid var(--border-subtle);
+        padding: 0.46rem 0.82rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.79rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.38rem;
+        white-space: nowrap;
+      }
+
+      .btn-action:hover {
+        border-color: var(--accent-cyan);
+        background: var(--bg-card-hover);
+      }
+
+      .btn-action:active {
+        transform: translateY(1px);
+      }
+
+      .btn-action.primary {
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(14, 116, 144, 0.42));
+        border-color: var(--border-cyan);
+        color: var(--text-bright);
+      }
+
+      .btn-action.primary:hover {
+        border-color: var(--accent-cyan);
+        box-shadow: var(--shadow-glow-cyan);
+      }
+
+      /* Panel Shell */
+      .panel {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-panel);
+        overflow: clip;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .panel-header {
+        padding: 0.75rem 1.05rem;
+        background: var(--bg-panel-header);
+        border-block-end: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+      }
+
+      .panel-header h2 {
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: var(--text-bright);
+        letter-spacing: 0.015em;
+        display: flex;
+        align-items: center;
+        gap: 0.48rem;
+      }
+
+      .panel-header h2::before {
+        content: "";
+        display: inline-block;
+        inline-size: 4px;
+        block-size: 14px;
+        border-radius: 2px;
+        background: linear-gradient(180deg, var(--accent-cyan), var(--accent-amber));
+        flex-shrink: 0;
+      }
+
+      /* Left Sidebar */
+      .col-left {
+        position: sticky;
+        inset-block-start: 4.7rem;
+        max-block-size: calc(100dvh - 5.7rem);
+      }
+
+      @media (max-width: 1100px) {
+        .col-left {
+          position: static;
+          max-block-size: none;
+        }
+      }
+
+      .sidebar-search-wrap {
+        padding: 0.55rem 0.65rem 0.4rem;
+        background: var(--bg-input);
+        border-block-end: 1px solid var(--border-subtle);
+      }
+
+      .sidebar-search-input {
+        inline-size: 100%;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-main);
+        padding: 0.42rem 0.68rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.79rem;
+        transition: border-color 0.15s ease;
+      }
+
+      .sidebar-search-input:focus {
+        border-color: var(--accent-cyan);
+      }
+
+      .category-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        padding: 0.42rem;
+        gap: 0.28rem;
+        background: var(--bg-input);
+        border-block-end: 1px solid var(--border-subtle);
+      }
+
+      .cat-tab {
+        padding: 0.4rem 0.25rem;
+        text-align: center;
+        font-size: 0.74rem;
+        font-weight: 700;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .cat-tab:hover {
+        color: var(--text-bright);
+      }
+
+      .cat-tab.active {
+        background: var(--accent-cyan-soft);
+        color: var(--text-bright);
+        border-color: var(--border-cyan);
+      }
+
+      .shore-list {
+        padding: 0.58rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.42rem;
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+        overscroll-behavior: contain;
+        flex: 1;
+      }
+
+      @media (max-width: 1100px) {
+        .shore-list {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+          max-block-size: 270px;
+        }
+      }
+
+      .shore-item {
+        text-align: start;
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 0.62rem 0.74rem;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+        color: var(--text-main);
+      }
+
+      .shore-item:hover {
+        background: var(--bg-card-hover);
+        border-color: var(--border-cyan);
+      }
+
+      .shore-item.active {
+        background: linear-gradient(95deg, var(--accent-cyan-soft) 0%, var(--bg-card) 100%);
+        border-color: var(--accent-cyan);
+        box-shadow: inset 3.5px 0 0 var(--accent-amber);
+      }
+
+      .shore-item-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.35rem;
+        margin-block-end: 0.22rem;
+      }
+
+      .shore-badges {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.28rem;
+        flex-shrink: 0;
+      }
+
+      .shore-code {
+        font-family: var(--font-mono);
+        font-size: 0.69rem;
+        font-weight: 800;
+        padding: 0.08rem 0.4rem;
+        border-radius: 4px;
+        background: var(--accent-amber-soft);
+        color: var(--accent-amber);
+      }
+
+      .class-badge {
+        font-family: var(--font-mono);
+        font-size: 0.63rem;
+        font-weight: 800;
+        padding: 0.08rem 0.36rem;
+        border-radius: 4px;
+        letter-spacing: 0.02em;
+      }
+
+      .class-badge.c1 {
+        background: var(--accent-red-soft);
+        color: var(--accent-red);
+      }
+
+      .class-badge.c2 {
+        background: var(--accent-cyan-soft);
+        color: var(--accent-cyan);
+      }
+
+      .class-badge.c3 {
+        background: var(--accent-emerald-soft);
+        color: var(--accent-emerald);
+      }
+
+      .shore-name-zh {
+        font-size: 0.84rem;
+        font-weight: 800;
+        color: var(--text-bright);
+        line-height: 1.3;
+      }
+
+      .shore-sub {
+        font-size: 0.71rem;
+        color: var(--text-muted);
+        line-height: 1.38;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        line-clamp: 2;
+        overflow: clip;
+      }
+
+      /* KPI Cards */
+      .kpi-card {
+        position: relative;
+        background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-panel) 100%);
+        border: 1px solid var(--border-subtle);
+        border-block-start: 3px solid var(--accent-cyan);
+        border-radius: var(--radius-md);
+        padding: 0.85rem 1rem;
+        box-shadow: var(--shadow-panel);
+        transition: border-color 0.16s ease, transform 0.14s ease;
+      }
+
+      .kpi-card:hover {
+        border-color: var(--border-medium);
+      }
+
+      .kpi-card:nth-child(2) { border-block-start-color: var(--accent-emerald); }
+      .kpi-card:nth-child(3) { border-block-start-color: var(--accent-amber); }
+      .kpi-card:nth-child(4) { border-block-start-color: var(--accent-indigo); }
+
+      .kpi-label {
+        font-size: 0.73rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        letter-spacing: 0.02em;
+        margin-block-end: 0.28rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+      }
+
+      .kpi-value {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(1.1rem, 0.92rem + 0.55vw, 1.38rem);
+        font-weight: 800;
+        color: var(--text-bright);
+        line-height: 1.22;
+      }
+
+      .kpi-sub {
+        font-size: 0.72rem;
+        color: var(--text-secondary);
+        margin-block-start: 0.24rem;
+      }
+
+      /* Blueprint CAD Viewport */
+      .blueprint-box {
+        position: relative;
+        background: var(--bg-blueprint);
+        min-block-size: 480px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.7rem;
+        flex: 1;
+      }
+
+      .blueprint-box svg {
+        display: block;
+        inline-size: 100%;
+        block-size: auto;
+        max-block-size: 560px;
+        border-radius: 6px;
+      }
+
+      .cad-toolbar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+      }
+
+      .view-switcher {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        background: var(--bg-input);
+        padding: 0.2rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .view-btn {
+        background: transparent;
+        color: var(--text-muted);
+        border: 1px solid transparent;
+        padding: 0.3rem 0.68rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.14s ease, color 0.14s ease;
+      }
+
+      .view-btn:hover {
+        color: var(--text-bright);
+      }
+
+      .view-btn.active {
+        background: var(--accent-cyan);
+        color: #050d1a;
+        border-color: var(--accent-cyan);
+      }
+
+      /* Alerts */
+      .alerts-container {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        padding: 0.72rem 1rem 0;
+      }
+
+      .alerts-container:empty {
+        display: none;
+      }
+
+      .alert-banner {
+        padding: 0.56rem 0.85rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.79rem;
+        font-weight: 600;
+        border-inline-start: 3.5px solid;
+        line-height: 1.48;
+      }
+
+      .alert-banner.danger {
+        background: var(--accent-red-soft);
+        border-color: var(--accent-red);
+        color: color-mix(in srgb, var(--accent-red) 70%, var(--text-bright));
+      }
+
+      .alert-banner.warning {
+        background: var(--accent-amber-soft);
+        border-color: var(--accent-amber);
+        color: color-mix(in srgb, var(--accent-amber) 75%, var(--text-bright));
+      }
+
+      .alert-banner.info {
+        background: var(--accent-cyan-soft);
+        border-color: var(--accent-cyan);
+        color: color-mix(in srgb, var(--accent-cyan) 75%, var(--text-bright));
+      }
+
+      /* Parameter Controls */
+      .controls-body {
+        padding: 0.85rem 0.92rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.68rem;
+        overflow-y: auto;
+        max-block-size: 640px;
+        scrollbar-gutter: stable;
+        overscroll-behavior: contain;
+      }
+
+      .control-group {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 0.68rem 0.8rem;
+        transition: border-color 0.15s ease;
+      }
+
+      .control-group:hover {
+        border-color: var(--border-cyan);
+      }
+
+      .control-group.highlight-box {
+        background: linear-gradient(135deg, var(--accent-cyan-soft), var(--bg-card));
+        border-color: var(--border-cyan);
+      }
+
+      .control-label-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        margin-block-end: 0.42rem;
+        font-size: 0.79rem;
+        font-weight: 700;
+        color: var(--text-bright);
+      }
+
+      .control-val-badge {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        color: var(--accent-amber);
+        background: var(--accent-amber-soft);
+        border: 1px solid var(--border-amber);
+        padding: 0.1rem 0.48rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .slider-input-row {
+        display: grid;
+        grid-template-columns: 1fr 76px;
+        gap: 0.6rem;
+        align-items: center;
+      }
+
+      input[type="range"] {
+        inline-size: 100%;
+        cursor: pointer;
+      }
+
+      input[type="number"],
+      select {
+        inline-size: 100%;
+        background: var(--bg-input);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-main);
+        padding: 0.38rem 0.52rem;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+      }
+
+      input[type="number"]:focus,
+      select:focus {
+        border-color: var(--accent-cyan);
+      }
+
+      .preset-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        margin-block-start: 0.44rem;
+      }
+
+      .preset-pill {
+        background: var(--accent-cyan-soft);
+        border: 1px solid var(--border-cyan);
+        color: var(--text-bright);
+        padding: 0.18rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.14s ease, color 0.14s ease;
+      }
+
+      .preset-pill:hover {
+        background: var(--accent-cyan);
+        color: #06101e;
+      }
+
+      /* Responsive Tables (Modern Web Guidance: @container + sticky headers) */
+      .table-wrapper {
+        overflow: auto;
+        max-inline-size: 100%;
+        max-block-size: min(440px, 72dvh);
+        container-type: inline-size;
+        scrollbar-gutter: stable;
+        overscroll-behavior: contain;
+        padding: 0 0.85rem 0.9rem;
+      }
+
+      .table-wrapper.tall {
+        max-block-size: min(600px, 78dvh);
+      }
+
+      table {
+        inline-size: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 0.8rem;
+      }
+
+      thead {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--bg-table-head);
+      }
+
+      th, td {
+        padding: 0.58rem 0.65rem;
+        text-align: start;
+        border-block-end: 1px solid var(--border-subtle);
+        line-height: 1.44;
+      }
+
+      th {
+        color: var(--accent-cyan);
+        font-weight: 800;
+        white-space: nowrap;
+        font-size: 0.75rem;
+        letter-spacing: 0.02em;
+      }
+
+      tbody tr:hover td,
+      tbody tr:hover th {
+        background: var(--bg-table-hover);
+      }
+
+      tbody th {
+        position: sticky;
+        inset-inline-start: 0;
+        background: var(--bg-table-sticky);
+        color: var(--text-bright);
+        font-weight: 700;
+        z-index: 1;
+      }
+
+      .mono-num {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+        color: var(--accent-amber);
+        white-space: nowrap;
+      }
+
+      @container (width < 520px) {
+        table, thead, tbody, tr, th, td { display: block; }
+        thead { display: none; }
+        tr {
+          margin-block-end: 0.75rem;
+          border: 1px solid var(--border-subtle);
+          border-radius: var(--radius-sm);
+          overflow: clip;
+        }
+        tbody th {
+          position: sticky;
+          inset-block-start: 0;
+          z-index: 2;
+          background: var(--bg-table-head);
+        }
+        td:nth-child(2)::before { content: var(--label-2, "規格") "："; color: var(--text-muted); font-weight: 700; }
+        td:nth-child(3)::before { content: var(--label-3, "數值") "："; color: var(--text-muted); font-weight: 700; }
+        td:nth-child(4)::before { content: var(--label-4, "數量") "："; color: var(--text-muted); font-weight: 700; }
+        td:nth-child(5)::before { content: var(--label-5, "備註") "："; color: var(--text-muted); font-weight: 700; }
+        td:nth-child(6)::before { content: var(--label-6, "重量") "："; color: var(--text-muted); font-weight: 700; }
+      }
+
+      /* SOP & Formula Lists */
+      .sop-list {
+        padding: 0.85rem 1rem 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        font-size: 0.82rem;
+        color: var(--text-main);
+      }
+
+      .sop-step {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-inline-start: 3.5px solid var(--accent-cyan);
+        padding: 0.58rem 0.82rem;
+        border-radius: var(--radius-sm);
+        line-height: 1.54;
+      }
+
+      .formula-box {
+        padding: 0.85rem 1rem 1rem;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.77rem;
+        color: var(--text-formula);
+      }
+
+      .formula-box li {
+        background: var(--bg-formula);
+        border: 1px solid var(--border-amber);
+        border-inline-start: 3.5px solid var(--accent-amber);
+        padding: 0.56rem 0.78rem;
+        border-radius: var(--radius-sm);
+        line-height: 1.54;
+      }
+
+      /* Cards Grid for Fasteners & Reference Tabs */
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+        gap: 0.95rem;
+      }
+
+      .spec-card {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 1rem 1.15rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.58rem;
+        box-shadow: var(--shadow-panel);
+      }
+
+      .spec-card h3 {
+        font-size: 0.92rem;
+        font-weight: 800;
+        color: var(--accent-amber);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .spec-card ul {
+        padding-inline-start: 1.15rem;
+        font-size: 0.81rem;
+        color: var(--text-secondary);
+        display: flex;
+        flex-direction: column;
+        gap: 0.34rem;
+      }
+
+      .ascii-diagram {
+        font-family: var(--font-mono);
+        font-size: 0.73rem;
+        line-height: 1.38;
+        background: var(--bg-input);
+        color: var(--accent-cyan);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        padding: 0.65rem 0.8rem;
+        overflow-x: auto;
+        white-space: pre;
+      }
+
+      .audit-badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 800;
+        padding: 0.1rem 0.45rem;
+        border-radius: 4px;
+        background: var(--accent-emerald-soft);
+        color: var(--accent-emerald);
+      }
+
+      /* TPE US&R Watermark & Corner Emblem */
+      .tpe-usar-watermark-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        user-select: none;
+        z-index: 9999;
+        overflow: clip;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='260' viewBox='0 0 420 260'%3E%3Cg transform='translate(210,130) rotate(-22)' opacity='0.032'%3E%3Ctext x='0' y='-6' fill='%2338bdf8' font-family='PingFang TC,Noto Sans TC,sans-serif' font-size='24' font-weight='900' letter-spacing='5' text-anchor='middle'%3E台北市搜救隊%3C/text%3E%3Ctext x='0' y='18' fill='%23fbbf24' font-family='JetBrains Mono,monospace' font-size='11' font-weight='800' letter-spacing='2' text-anchor='middle'%3ETAIPEI URBAN SEARCH %26 RESCUE%3C/text%3E%3C/g%3E%3C/svg%3E");
+        background-repeat: repeat;
+      }
+
+      .tpe-usar-corner-badge {
+        position: fixed;
+        inset-block-end: 14px;
+        inset-inline-end: 18px;
+        pointer-events: none;
+        user-select: none;
+        z-index: 9998;
+        background: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
+        border: 1px solid var(--border-amber);
+        border-radius: var(--radius-md);
+        padding: 0.36rem 0.72rem;
+        display: flex;
+        align-items: center;
+        gap: 0.52rem;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(8px);
+      }
+
+      .tpe-usar-corner-badge .emblem {
+        inline-size: 24px;
+        block-size: 24px;
+        border-radius: 50%;
+        border: 1.5px solid var(--accent-amber);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        font-weight: 900;
+        color: var(--accent-amber);
+        background: var(--accent-amber-soft);
+      }
+
+      .tpe-usar-corner-badge .badge-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.2;
+      }
+
+      .tpe-usar-corner-badge .badge-zh {
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: var(--text-bright);
+        letter-spacing: 0.08em;
+      }
+
+      .tpe-usar-corner-badge .badge-en {
+        font-family: var(--font-mono);
+        font-size: 0.6rem;
+        font-weight: 700;
+        color: var(--accent-cyan);
+        letter-spacing: 0.04em;
+      }
+    }
+
+    @layer utilities {
+      @media (max-width: 768px) {
+        .app-header {
+          position: static;
+          padding-block: 0.65rem;
+          padding-inline: 0.85rem;
+          gap: 0.65rem;
+        }
+        .brand-title p {
+          display: none;
+        }
+        .header-actions {
+          inline-size: 100%;
+          gap: 0.5rem;
+        }
+        .main-subtabs-bar {
+          inline-size: 100%;
+        }
+        .main-subtab-btn {
+          padding: 0.42rem 0.68rem;
+          font-size: 0.78rem;
+        }
+        .workspace,
+        .tab-page-container {
+          padding: 0.75rem 0.75rem 2.2rem;
+          gap: 0.85rem;
+        }
+        .kpi-grid {
+          gap: 0.55rem;
+        }
+        .kpi-card {
+          padding: 0.68rem 0.78rem;
+        }
+        .blueprint-box {
+          min-block-size: 240px;
+          padding: 0.35rem;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        .controls-body {
+          max-block-size: none;
+          padding: 0.72rem;
+        }
+        /* 防止 iOS Safari 點擊輸入框自動放大畫面 */
+        input[type="number"],
+        select,
+        .sidebar-search-input {
+          font-size: 16px;
+        }
+        .shore-list {
+          grid-template-columns: 1fr;
+          max-block-size: 220px;
+        }
+        .cards-grid {
+          grid-template-columns: 1fr;
+        }
+        .tpe-usar-corner-badge {
+          display: none;
+        }
+      }
+
+      @media (pointer: coarse) {
+        input[type="range"] {
+          min-block-size: 34px;
+        }
+        .btn-action,
+        .cat-tab,
+        .view-btn,
+        .preset-pill {
+          min-block-size: 36px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+      }
+    }
+
+    @media print {
+      .app-header .header-actions,
+      .col-left,
+      .cad-toolbar,
+      .tpe-usar-corner-badge {
+        display: none !important;
+      }
+      .workspace,
+      .cad-stage-grid,
+      .bento-two-col {
+        grid-template-columns: 1fr !important;
+      }
+      body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 台北市搜救隊全頁底紋浮水印與右下角徽章 -->
+  <div class="tpe-usar-watermark-layer" aria-hidden="true"></div>
+  <div class="tpe-usar-corner-badge" aria-hidden="true">
+    <span class="emblem">搜</span>
+    <div class="badge-text">
+      <span class="badge-zh">台北市搜救隊</span>
+      <span class="badge-en">TAIPEI URBAN SEARCH &amp; RESCUE</span>
+    </div>
+  </div>
+
+  <!-- 頂部戰術整合導覽列 -->
+  <header class="app-header">
+    <div class="brand-group">
+      <span class="brand-emblem">🛡️ 台北市搜救隊 TPE US&amp;R</span>
+      <div class="brand-title">
+        <h1>
+          NFPA 2500 / 1006 結構支撐工程模擬系統
+          <span class="ver-pill">v6.0 規範核對版</span>
+        </h1>
+        <p>公制 CM 裁切暨 2D/3D CAD 輔助平台｜對齊 NFPA 2500 (原 1670)・NFPA 1006・FEMA/USACE SOG・DHS BIPS 08・AWC NDS</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div role="tablist" aria-label="支撐工程系統主分頁" class="main-subtabs-bar" id="main-tablist">
+        <button type="button" role="tab" id="tab-btn-simulator" class="main-subtab-btn" aria-selected="true" tabindex="0" data-tab="simulator">
+          <span>🏗️ 支撐模擬工作台</span>
+          <span class="subtab-pill">15系統</span>
+        </button>
+        <button type="button" role="tab" id="tab-btn-fasteners" class="main-subtab-btn" aria-selected="false" tabindex="-1" data-tab="fasteners">
+          <span>🔨 釘法與夾板圖鑑</span>
+          <span class="subtab-pill">3-2-3 / 29釘</span>
+        </button>
+        <button type="button" role="tab" id="tab-btn-standards" class="main-subtab-btn" aria-selected="false" tabindex="-1" data-tab="standards">
+          <span>📋 NFPA 規範與載重表</span>
+          <span class="subtab-pill">2500 / 1006</span>
+        </button>
+      </div>
+      <button type="button" class="btn-action" id="btn-theme-toggle" title="切換戰術暗色 / 現場日光高對比模式">☀️ 日間模式</button>
+      <button type="button" class="btn-action primary" onclick="window.print()">🖨️ 列印裁切工單</button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       TAB 1: 15 種支撐工程模擬工作台
+       ========================================================================= -->
+  <main id="tabpanel-simulator" role="tabpanel" aria-labelledby="tab-btn-simulator" class="workspace">
+    <aside class="panel col-left">
+      <div class="panel-header">
+        <h2>支撐系統庫</h2>
+        <span id="count-badge" class="control-val-badge">15 種系統</span>
+      </div>
+      <div class="sidebar-search-wrap">
+        <input type="search" id="shore-search" class="sidebar-search-input" placeholder="🔍 搜尋支撐（如 Raker、門窗、Laced、斜板）…" aria-label="搜尋支撐系統" />
+      </div>
+      <div class="category-tabs">
+        <button type="button" class="cat-tab active" data-cat="all">全部 (15)</button>
+        <button type="button" class="cat-tab" data-cat="vertical">垂直 (9)</button>
+        <button type="button" class="cat-tab" data-cat="lateral">水平/斜撐 (6)</button>
+      </div>
+      <div class="shore-list" id="shore-list"></div>
+    </aside>
+
+    <section class="col-center">
+      <!-- Row 1: 四大核心工程指標 KPI -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label"><span>系統額定安全載重</span><span id="kpi-species-tag" class="audit-badge">100% 基準</span></div>
+          <div class="kpi-value" id="kpi-load">14,516 kg</div>
+          <div class="kpi-sub" id="kpi-load-lbs">約 32,002 lbs</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">細長比 / 穩定度檢核</div>
+          <div class="kpi-value" id="kpi-slenderness">L/D = 14.0</div>
+          <div class="kpi-sub" id="kpi-slenderness-status">合格 ≤ 25</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">關鍵裁切尺寸 / 構型</div>
+          <div class="kpi-value" id="kpi-primary-dim">柱長 255 cm</div>
+          <div class="kpi-sub" id="kpi-tier-desc">1 層中板 (180~330cm)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">木材預估總重 &amp; 用釘總數</div>
+          <div class="kpi-value" id="kpi-weight">0.0 kg</div>
+          <div class="kpi-sub" id="kpi-nails">8d: 0 ｜ 16d: 0 ｜ 雙頭: 0</div>
+        </div>
+      </div>
+
+      <!-- Row 2: CAD 工程藍圖 + 參數控制面板 -->
+      <div class="cad-stage-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 id="blueprint-title">即時公制工程藍圖 (SVG CAD Blueprint)</h2>
+            <div class="cad-toolbar">
+              <div class="view-switcher" role="group" aria-label="藍圖視角切換">
+                <button type="button" class="view-btn active" data-view="2d">2D 工程藍圖</button>
+                <button type="button" class="view-btn" data-view="3d">3D 等角立體圖</button>
+              </div>
+              <button type="button" class="btn-action" id="btn-export-svg" title="下載目前工程藍圖為 SVG 向量檔">⬇️ 下載 SVG</button>
+              <button type="button" class="btn-action" id="btn-jump-fastener-tab" style="color:var(--accent-amber);">🔨 釘法圖鑑</button>
+            </div>
+          </div>
+          <div id="alerts-box" class="alerts-container"></div>
+          <div class="blueprint-box" id="svg-viewport"></div>
+        </div>
+
+        <aside class="panel">
+          <div class="panel-header">
+            <h2>工程參數、樹種與角度</h2>
+            <button type="button" class="btn-action" id="btn-reset-defaults" style="padding:0.24rem 0.6rem;font-size:0.73rem;">↺ 重設預設</button>
+          </div>
+          <div class="controls-body" id="controls-container"></div>
+        </aside>
+      </div>
+
+      <!-- Row 3: 裁切清單 & 鐵釘統計表 -->
+      <div class="bento-two-col">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>木材與夾板公制裁切清單 (Metric Cut List)</h2>
+            <span class="control-val-badge" id="total-linear-m">總長 0.0 m</span>
+          </div>
+          <div tabindex="0" role="region" aria-labelledby="cutlist-caption" class="table-wrapper">
+            <table style="--label-2:'材料規格'; --label-3:'裁切長度'; --label-4:'數量'; --label-5:'切角與備註'; --label-6:'重量';">
+              <caption id="cutlist-caption" style="display:none;">木材與夾板公制裁切清單</caption>
+              <thead>
+                <tr>
+                  <th>構件名稱</th>
+                  <th>材料規格</th>
+                  <th>裁切長度</th>
+                  <th>數量</th>
+                  <th>切角與安裝位置備註</th>
+                  <th>重量</th>
+                </tr>
+              </thead>
+              <tbody id="cutlist-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>本系統鐵釘與結合板明細 (8d / 16d Coated / Duplex)</h2>
+          </div>
+          <div tabindex="0" role="region" aria-labelledby="fastener-caption" class="table-wrapper">
+            <table style="--label-2:'鐵釘規格'; --label-3:'標準排列'; --label-4:'組數'; --label-5:'總釘數';">
+              <caption id="fastener-caption" style="display:none;">鐵釘與夾板釘合明細</caption>
+              <thead>
+                <tr>
+                  <th>節點 / 構件部位</th>
+                  <th>鐵釘規格</th>
+                  <th>標準釘法排列規範</th>
+                  <th>組數</th>
+                  <th>總釘數</th>
+                </tr>
+              </thead>
+              <tbody id="fastener-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 4: SOP & 工程公式 -->
+      <div class="bento-two-col">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>標準作業程序 (NFPA 2500 / 1006 / FEMA SOG SOP)</h2>
+          </div>
+          <div class="sop-list" id="sop-container"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>工程幾何計算公式與核對基準</h2>
+          </div>
+          <ul class="formula-box" id="formula-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       TAB 2: 鐵釘、夾板、阻擋塊與接續板釘法專頁 (完整核對版)
+       ========================================================================= -->
+  <section id="tabpanel-fasteners" role="tabpanel" aria-labelledby="tab-btn-fasteners" class="tab-page-container" hidden="until-found">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">結構夾板專用釘 (Gusset Nail)</div>
+        <div class="kpi-value">8d Coated</div>
+        <div class="kpi-sub">Ø3.33×63.5mm (2.5")｜單釘剪力 140 lbs (63.5 kg)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">FEMA SOG 首選結構釘</div>
+        <div class="kpi-value">16d Cooler</div>
+        <div class="kpi-sub">Ø3.76×82.6mm (3.25")｜190 lbs (86 kg) 塗層防劈裂</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">傳統重型結構釘</div>
+        <div class="kpi-value">16d Common</div>
+        <div class="kpi-sub">Ø4.11×88.9mm (3.5")｜225 lbs (102 kg) 全埋深 49.3mm</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">楔木鎖固與可調雙頭釘</div>
+        <div class="kpi-value">16d / 8d Duplex</div>
+        <div class="kpi-sub">ASTM F1667｜僅打至下頭貼面，嚴禁砸平上頭</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>FEMA US&amp;R SOG / DHS BIPS 08 夾板、阻擋塊與連結板工程大樣圖</h2>
+        <button type="button" class="btn-action" id="btn-back-to-sim">← 返回 15 種支撐模擬器</button>
+      </div>
+      <div class="blueprint-box" id="fastener-page-svg-box" style="min-block-size:520px;"></div>
+    </div>
+
+    <!-- 關鍵釘法圖譜卡片 -->
+    <div class="cards-grid">
+      <div class="spec-card">
+        <h3><span>1. 3-2-3 釘法與全結合板 (12"×12")</span><span class="subtab-pill">8 + 5 = 13 支 8d 釘</span></h3>
+        <div class="ascii-diagram">[滿邊 12" 側：3-2-3 八釘]     [立柱重疊側：5 釘梅花]
++-----------------------+       +---------------+
+|  o       o       o    | (3)   |  o         o  | (2)
+|     o         o       | (2)   |       o       | (1)
+|  o       o       o    | (3)   |  o         o  | (2)
++-----------------------+       +---------------+</div>
+        <ul>
+          <li><b>FEMA SOG 正名</b>：8 釘採 <b>3-2-3 交錯排列</b>避免共紋劈裂；5 釘採 <b>2-1-2 五點梅花</b>，合計 <b>13 支 8d 釘/面</b>。</li>
+          <li><b>適用部位</b>：T-Spot 頂接點、Raker 頂底三角全結合板、重載框構節點。</li>
+        </ul>
+      </div>
+
+      <div class="spec-card">
+        <h3><span>2. 半結合板 (6"×12") &amp; 雙結合板 (12"×24")</span><span class="subtab-pill">8 釘 / 24 釘 (8d)</span></h3>
+        <ul>
+          <li><b>半結合板 15×30 cm (6"×12")</b>：標準 <b>4 + 4 = 8 支 8d 釘</b>（兩相交構件各 4 釘）。專用於垂直柱底（保留視線檢查楔木 Cupping）、門窗支撐四角與水平撐對接補強。</li>
+          <li><b>雙結合板 30×60 cm (12"×24")</b>：Double-T 頂樑雙排 <b>14 釘 + 左右兩柱各 5 釘 = 24 支 8d 釘</b>；總高 &gt; 6 ft (180 cm) 時中段加設雙面 12"×24" 結合板（每柱 8 釘 = <b>16 釘</b>）。</li>
+        </ul>
+      </div>
+
+      <div class="spec-card">
+        <h3><span>3. Raker 高剪力擋塊精確釘數 (14 / 20 / 29)</span><span class="subtab-pill">16d Coated Cooler 首選</span></h3>
+        <ul>
+          <li><b>4×4 @ 45°</b>：頂 <code>60cm (24")</code> <b>14 釘</b>（7-7 交錯；USACE 實測取代舊版 17 釘防劈裂）、底 <code>60cm (24")</code> <b>14 釘</b>。</li>
+          <li><b>4×4 @ 60°</b>：頂 <code>75cm (30")</code> <b>20 釘</b>（10-10 交錯）、底 <code>60cm (24")</code> <b>14 釘</b>。</li>
+          <li><b>6×6 @ 45°</b>：頂 <code>60cm (24")</code> <b>20 釘</b>（7-6-7 三排交錯）、底 <code>60cm (24")</code> <b>20 釘</b>。</li>
+          <li><b>6×6 @ 60°</b>：頂 <code>75cm (30")</code> <b>29 釘</b>（10-9-10 三排交錯，必用 Cooler 釘）、底 <code>60cm (24")</code> <b>20 釘</b>。</li>
+        </ul>
+      </div>
+
+      <div class="spec-card">
+        <h3><span>4. 撐材、錨座與接續板 (3 / 5 / 7 / 32 釘)</span><span class="subtab-pill">16d 結構釘</span></h3>
+        <ul>
+          <li><b>3-Nail</b>：<code>2×4</code> 撐材端點、X-Brace 中央交叉點、易劈裂端柱、水平撐楔端 18" 角形墊塊（每端 3 釘）。</li>
+          <li><b>5-Nail</b>：<code>2×6</code> 斜撐／中點撐／X-Brace 標準端點（五點梅花）、水平撐 <code>2×4×14"</code> 牆板承托墊塊。</li>
+          <li><b>7-Nail</b>：Raker <b>底板止推錨座 (Sole Anchor)</b> 側板每側 <b>7 支 16d 釘</b>（雙側共 14 釘）。</li>
+          <li><b>Scab / Raker Splice（接續板）</b>：兩側各 1 支 ≥ 90 cm (3 ft) <code>2×4</code>，接縫兩端各釘 8 支 16d（單面 16 支、<b>雙面共 32 支 16d 釘</b>）。</li>
+        </ul>
+      </div>
+
+      <div class="spec-card">
+        <h3><span>5. AWC NDS 最小釘距、邊距與端距</span><span class="subtab-pill">1/2 釘長通則</span></h3>
+        <ul>
+          <li><b>FEMA 貫入與釘距通則</b>：最小貫入主材深度與最小釘距均應 <b>≥ 1/2 釘長</b>（16d 全值埋深 49.3 mm / 1.94"）。</li>
+          <li><b>不預鑽最小邊距 (2.5D)</b>：8d ≥ 8.3 mm（建議 ≥ 13 mm）；16d ≥ 10.3 mm（建議 ≥ 19 mm）。</li>
+          <li><b>不預鑽端距</b>：順紋受壓 <b>10D</b>（16d ≈ 41 mm）；順紋受拉與同排釘距 <b>15D</b>（16d ≈ 62 mm）。</li>
+          <li><b>排距</b>：對齊排 <b>5D</b>；交錯排（Staggered）<b>2.5D</b>。</li>
+        </ul>
+      </div>
+
+      <div class="spec-card">
+        <h3><span>6. 現場五大施釘禁令 (FEMA Do's &amp; Don'ts)</span><span class="subtab-pill">安全鐵律</span></h3>
+        <ul>
+          <li><b>禁止端釘／斜釘獨力承重</b>：End-nail / Toe-nail 僅供臨時定位或鎖楔，主軸向壓力須靠「木對木滿面承壓」。</li>
+          <li><b>禁止打穿對側木面</b>：避免釘尖割傷搜救員或勾破防護裝備；薄合板一律用 8d 釘。</li>
+          <li><b>禁止過度砸深釘頭</b>：壓碎夾板表層會大幅喪失抗拉穿剪力。</li>
+          <li><b>禁止無視劈裂續用</b>：擋塊或端柱若縱向貫穿劈裂，必須立即更換或補強。</li>
+          <li><b>禁止砸平雙頭釘上頭</b>：保留上下頭間距以便餘震後快速拔釘重緊楔木。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 完整釘法規範總表 -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>NFPA 2500 / 1006 / FEMA SOG / DHS BIPS 08 全套釘法與釘數總查表</h2>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="all-fastener-std-caption" class="table-wrapper tall">
+        <table style="--label-2:'尺寸規格'; --label-3:'指定釘型'; --label-4:'精確釘數與排列'; --label-5:'適用系統與部位';">
+          <caption id="all-fastener-std-caption" style="display:none;">全套釘法與釘數總查表</caption>
+          <thead>
+            <tr>
+              <th>構件與接點類型</th>
+              <th>公制 (英制) 尺寸</th>
+              <th>指定釘種</th>
+              <th>精確釘數與排列幾何</th>
+              <th>適用支撐系統與規範重點</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>半結合板 (Half Gusset)</th>
+              <td class="mono-num">15×30×1.8 cm (6"×12")</td>
+              <td>8d Coated</td>
+              <td class="mono-num">4 + 4 = 8 釘</td>
+              <td>2-Post/箱型柱底（保留視線查楔木）、門窗四角、水平撐對接補強</td>
+            </tr>
+            <tr>
+              <th>全結合板 (Full Gusset)</th>
+              <td class="mono-num">30×30×1.8 cm (12"×12")</td>
+              <td>8d Coated</td>
+              <td class="mono-num">8 (3-2-3) + 5 (梅花) = 13 釘</td>
+              <td>T-Spot 頂節點、Raker 三角全結合板、斜樓板高應力節點</td>
+            </tr>
+            <tr>
+              <th>雙結合板 (Double Gusset)</th>
+              <td class="mono-num">30×60×1.8 cm (12"×24")</td>
+              <td>8d Coated</td>
+              <td class="mono-num">14 + 5 + 5 = 24 釘 (中段 8+8=16釘)</td>
+              <td>Double-T 頂部雙面鎖固；H &gt; 180 cm (6 ft) 加設中段連結夾板</td>
+            </tr>
+            <tr>
+              <th>2×4 撐材 / 交叉點 / 角形墊塊</th>
+              <td class="mono-num">5×10 cm (2×4)</td>
+              <td>16d Cooler</td>
+              <td class="mono-num">每端 / 每交點 3 釘 (2-1 三角)</td>
+              <td>2×4 連繫板、X-Brace 交叉點、水平撐 18" 角形鎖定墊塊 (3+3)</td>
+            </tr>
+            <tr>
+              <th>2×6 斜撐 / 14" 水平承托墊塊</th>
+              <td class="mono-num">5×15 cm / 2×4×35 cm</td>
+              <td>16d Cooler</td>
+              <td class="mono-num">每端 5 釘 (2-1-2 五點梅花)</td>
+              <td>2×6 中點撐與 K/X 斜撐端點、水平對撐牆板 14" 承托墊塊</td>
+            </tr>
+            <tr>
+              <th>底板止推錨座 (Sole Anchor)</th>
+              <td class="mono-num">Raker 止推側板</td>
+              <td>16d Cooler</td>
+              <td class="mono-num">每側 7 釘 (4-3 交錯，雙側 14 釘)</td>
+              <td>Raker 鋪面／土壤底板止推錨座抗水平外推</td>
+            </tr>
+            <tr>
+              <th>18" 立柱／門窗擋塊 (Cleat)</th>
+              <td class="mono-num">5×10×45 cm (18")</td>
+              <td>16d Cooler</td>
+              <td class="mono-num">11 釘 (6-5 雙排交錯)</td>
+              <td>垂直支撐頂樑下剪力擋塊、門窗內側與水平撐加強承托塊</td>
+            </tr>
+            <tr>
+              <th>24" 擋塊 — 4×4 Raker / 斜樓板</th>
+              <td class="mono-num">5×10×60 cm (24")</td>
+              <td>16d Cooler</td>
+              <td class="mono-num">14 釘 (7-7 雙排交錯)</td>
+              <td>4×4 @ 45° Raker 頂底擋塊、4×4 @ 60° 底部、斜樓板止滑塊</td>
+            </tr>
+            <tr>
+              <th>24"/30" 重型擋塊 — 6×6 / 4×4 60°</th>
+              <td class="mono-num">60 cm (24") / 75 cm (30")</td>
+              <td>16d Cooler</td>
+              <td class="mono-num">20 釘 (10-10 或 7-6-7 三排)</td>
+              <td>4×4 @ 60° 頂部 (30")、6×6 @ 45° 頂部 (24")、6×6 底部 (24")</td>
+            </tr>
+            <tr>
+              <th>30" 特重型擋塊 — 6×6 60° Raker</th>
+              <td class="mono-num">5×15×75 cm (2×6×30")</td>
+              <td>16d Cooler</td>
+              <td class="mono-num">29 釘 (10-9-10 三排交錯)</td>
+              <td>6×6 @ 60° Raker 頂部承受極高垂直上頂剪力（禁以粗普通釘劈裂）</td>
+            </tr>
+            <tr>
+              <th>斜撐接續板 (Raker Splice)</th>
+              <td class="mono-num">2×4 × ≥90 cm (雙側)</td>
+              <td>16d Cooler</td>
+              <td class="mono-num">單側 8+8=16 釘，雙側共 32 釘</td>
+              <td>接縫須靠近中點支撐交會處，不可設於無支撐跨距中央</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAB 3: NFPA 2500 / 1006 規範、FEMA 載重總表與 v6.0 勘誤紀錄
+       ========================================================================= -->
+  <section id="tabpanel-standards" role="tabpanel" aria-labelledby="tab-btn-standards" class="tab-page-container" hidden="until-found">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">組織能力與裝備整合標準</div>
+        <div class="kpi-value">NFPA 2500</div>
+        <div class="kpi-sub">2022 整合原 1670 / 1858 / 1983｜Ch.6 倒塌・Ch.11 溝槽</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">個人專業資格認證標準</div>
+        <div class="kpi-value">NFPA 1006</div>
+        <div class="kpi-sub">維持獨立 JPRs｜Ch.6 建築倒塌・Ch.12 溝槽救援員</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">工程設計與安全係數</div>
+        <div class="kpi-value">SF ≥ 3 ｜ L/D ≤ 25</div>
+        <div class="kpi-sub">側向抗力 2%–10%｜橫紋壓陷優先預警 (Fuse)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">木材樹種強制折減</div>
+        <div class="kpi-value">-15% / -25%</div>
+        <div class="kpi-sub">Hem-Fir/SPF ×0.85｜Cedar/軟木 ×0.75</div>
+      </div>
+    </div>
+
+    <div class="bento-two-col">
+      <!-- NFPA 三層級與溝槽區隔 -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>NFPA 2500 / 1006 結構倒塌三層級支撐權責對照</h2>
+        </div>
+        <div tabindex="0" role="region" aria-labelledby="nfpa-levels-caption" class="table-wrapper">
+          <table style="--label-2:'適用區域與建築'; --label-3:'支撐 (Shoring) 權責範圍';">
+            <caption id="nfpa-levels-caption" style="display:none;">NFPA 三層級權責對照</caption>
+            <thead>
+              <tr>
+                <th>能力層級</th>
+                <th>適用建築與作業區</th>
+                <th>支撐作業範疇與限制</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Awareness<br><span style="color:var(--text-muted);font-size:0.72rem;">認知級</span></th>
+                <td>倒塌警戒線外冷區</td>
+                <td><b>不進入倒塌區搭設支撐</b>；辨識倒塌型態、二次崩塌危害並請求高階支援。</td>
+              </tr>
+              <tr>
+                <th>Operations<br><span style="color:var(--text-muted);font-size:0.72rem;">操作級</span></th>
+                <td>輕木構 (Light-Frame) 與輕損無筋磚造 (URM)</td>
+                <td>搭設基礎緊急支撐：簡易垂直支撐、門窗支撐 (Window/Door) 與基礎枕木堆疊 (Box Cribbing)。</td>
+              </tr>
+              <tr>
+                <th>Technician<br><span style="color:var(--text-muted);font-size:0.72rem;">技術員級</span></th>
+                <td>重木構、無筋磚造 (URM)、鋼筋混凝土 (RC)</td>
+                <td>依 FEMA SOG / USACE FOG 構築全系列 Class 1–3 重型支撐：Laced Post、Sloped Floor (Type 2/3)、Horizontal 與各型 Raker Shores。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 垂直/水平單柱階梯載重表 -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>FEMA SOG 4×4 / 6×6 單柱高度階梯額定載重表</h2>
+        </div>
+        <div tabindex="0" role="region" aria-labelledby="post-load-caption" class="table-wrapper">
+          <table style="--label-2:'總高範圍'; --label-3:'單柱載重'; --label-4:'雙柱系統'; --label-5:'規範重點';">
+            <caption id="post-load-caption" style="display:none;">單柱高度階梯額定載重表</caption>
+            <thead>
+              <tr>
+                <th>斷面 (實寸)</th>
+                <th>支撐總高</th>
+                <th>單柱載重</th>
+                <th>雙柱 (2-Post)</th>
+                <th>強制規範</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th>4×4 (8.9cm)</th><td>≤ 8 ft (244cm)</td><td class="mono-num">8,000 lbs (3,629 kg)</td><td class="mono-num">16,000 lbs</td><td>8K 基準載重</td></tr>
+              <tr><th>4×4 (8.9cm)</th><td>8–10 ft (305cm)</td><td class="mono-num">5,000 lbs (2,268 kg)</td><td class="mono-num">10,000 lbs</td><td>&gt;8 ft 強制中點撐</td></tr>
+              <tr><th>4×4 (8.9cm)</th><td>10–12 ft (366cm)</td><td class="mono-num">3,500 lbs (1,588 kg)</td><td class="mono-num">7,000 lbs</td><td>4×4 高度上限</td></tr>
+              <tr><th>6×6 (14.0cm)</th><td>≤ 12 ft (366cm)</td><td class="mono-num">20,000 lbs (9,072 kg)</td><td class="mono-num">40,000 lbs</td><td>20K 基準載重</td></tr>
+              <tr><th>6×6 (14.0cm)</th><td>12–14 ft (427cm)</td><td class="mono-num">14,500 lbs (6,577 kg)</td><td class="mono-num">29,000 lbs</td><td>&gt;12 ft 強制中點撐</td></tr>
+              <tr><th>6×6 (14.0cm)</th><td>14–16 ft (488cm)</td><td class="mono-num">12,000 lbs (5,443 kg)</td><td class="mono-num">24,000 lbs</td><td>6×6 常用上限</td></tr>
+              <tr><th>6×6 (14.0cm)</th><td>16–20 ft (610cm)</td><td class="mono-num">7,500 lbs (3,402 kg)</td><td class="mono-num">15,000 lbs</td><td>須 Laced Post + StS 簽核</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Raker 45° / 60° 矩陣與 v6.0 勘誤表 -->
+    <div class="bento-two-col">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Raker 斜撐 45° vs 60° 幾何、擋塊與錨定速查矩陣</h2>
+        </div>
+        <div tabindex="0" role="region" aria-labelledby="raker-matrix-caption" class="table-wrapper">
+          <table style="--label-2:'45° 斜撐 (首選)'; --label-3:'60° 斜撐 (上限角)';">
+            <caption id="raker-matrix-caption" style="display:none;">Raker 45度與60度速查矩陣</caption>
+            <thead>
+              <tr>
+                <th>工程規範項目</th>
+                <th>45° 斜撐（1 : 1 : 1.414）</th>
+                <th>60° 斜撐（嚴禁超過 60°）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th>尖端長度速算 / 回切補償</th><td class="mono-num">H(ft) × 17"（公制 +7 cm）</td><td class="mono-num">H(ft) × 14"（公制 +9 cm）</td></tr>
+              <tr><th>力學分力比 (F_H : F_V : P)</th><td class="mono-num">1 : 1.00 : 1.414</td><td class="mono-num">1 : 1.732 : 2.00</td></tr>
+              <tr><th>單組額定水平抗推力</th><td class="mono-num">4×4: 2,500 lbs (1,134 kg) / 6×6: 3,600 lbs (1,633 kg)</td><td class="mono-num">同左（Flying Raker 僅 1,000 lbs / 454 kg）</td></tr>
+              <tr><th>4×4 頂 / 底擋塊 (16d Cooler)</th><td class="mono-num">頂 24" (14 釘) ／ 底 24" (14 釘)</td><td class="mono-num">頂 30" (20 釘) ／ 底 24" (14 釘)</td></tr>
+              <tr><th>6×6 頂 / 底擋塊 (16d Cooler)</th><td class="mono-num">頂 24" (20 釘) ／ 底 24" (20 釘)</td><td class="mono-num">頂 30" (29 釘) ／ 底 24" (20 釘)</td></tr>
+              <tr><th>牆板錨栓 (1/2" Ø, 埋深 ≥4")</th><td class="mono-num">≥ 2 支 / 組</td><td class="mono-num">≥ 3 支 / 組</td></tr>
+              <tr><th>地錨鋼樁 (1" Ø × 36"–48")</th><td class="mono-num">土壤 ≥ 4 支 (12" o.c.) ／ 鋪面 ≥ 2 支</td><td class="mono-num">同左（底板止推錨座每側 7 支 16d）</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>v6.0 規範核對與重大安全勘誤紀錄 (2026-12-09)</h2>
+        </div>
+        <div class="sop-list">
+          <div class="sop-step"><span class="audit-badge">安全下修</span> <b>V-09 門窗支撐載重校正</b>：由舊版誤算雙柱壓載 (7,200 kg) 下修為 FEMA SOG 額定 <b>907 kg (2,000 lbs, 4×4)</b> 與 <b>2,722 kg (6,000 lbs, 6×6)</b>，並補上預製式長寬各減 3.8 cm 規則與半結合板優先配置。</div>
+          <div class="sop-step"><span class="audit-badge">安全下修</span> <b>L-01~L-03 Raker 側向力校正</b>：單組水平抗推容量依 DHS BIPS 08 校正為 <b>4×4 = 1,134 kg (2,500 lbs)</b>、<b>6×6 = 1,633 kg (3,600 lbs)</b>、<b>Flying Raker = 454 kg (1,000 lbs)</b>，並實作單組禁止獨立使用警告。</div>
+          <div class="sop-step"><span class="audit-badge">動態升級</span> <b>Raker 14 / 20 / 29 釘動態擋塊與錨定</b>：取代舊版固定 17 釘，改依 4×4/6×6 與 45°/60° 精確計算 14 / 20 / 29 支 16d Coated Cooler 釘、7-Nail 止推錨座、牆板錨栓與地錨鋼樁。</div>
+          <div class="sop-step"><span class="audit-badge">新增功能</span> <b>FEMA SOG 階梯高度載重 + 樹種折減</b>：導入 Douglas Fir / SYP (100%)、Hem-Fir / SPF (-15%)、Cedar / 軟木 (-25%) 即時連動折減。</div>
+          <div class="sop-step"><span class="audit-badge">程式修補</span> 修復藍圖頁「🔨 釘法圖鑑」按鈕清空 2D/3D 視角 Bug、補齊 `V-02` 斜板阻擋塊 8 釘、`L-06` 雙側護壁夾板、`6×6` 楔木材質文字、雙頭釘鎖楔統計與 3–4 組並聯 Raker 釘數精算。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="./src/calculator_cm.js?v=6.0"></script>
+  <script src="./src/svg_blueprint.js?v=6.0"></script>
+  <script>
+    // 完整離線備援資料庫（與 src/shoring_db_cm.json v6.0 同步，支援直接雙擊 file:// 執行）
+    const FALLBACK_SHORING_DB = {
+      shoring_types: [
+        {
+          id: "v1_t_spot", code: "V-01", category: "vertical", class_tier: "Class 1",
+          name_zh: "T型臨時點支撐", name_en: "T-Spot Shore", sub_tag: "Class 1 初期臨時防護｜4×4 額定 4,000 lbs (1,814 kg)",
+          summary: "用於進入倒塌空間初期之快速臨時點支撐 (Class 1)，僅限置中載重，須儘速升級為 Class 2/3。",
+          defaults: { height_cm: 240, lumber: "4x4", slope_deg: 0, species: "df_syp" },
+          sop_steps: [
+            "1. [NFPA 1006 JPR] 執行結構危害評估，量測預定支撐點淨高 H_total 與樓板傾角 θ。",
+            "2. 裁切 90 cm (3 ft) 頂板與支柱 L_post = H_total - D - 1.8 cm（斜樓板則柱頂依 θ 斜切）。",
+            "3. 於安全區正交組裝並雙面釘設 30×30 cm (12\"×12\") 全結合板（每片 8+5 = 13 支 8d 釘）。",
+            "4. 底部墊設 30×30 cm 夾板底座立起頂緊，儘速接續搭設正式 Class 2/3 支撐。"
+          ]
+        },
+        {
+          id: "v2_single_post", code: "V-02", category: "vertical", class_tier: "Class 2",
+          name_zh: "單柱垂直支撐", name_en: "Single Post Vertical Shore", sub_tag: "FEMA 標準單柱｜4×4 ≤8ft 額定 8,000 lbs (3,629 kg)",
+          summary: "具備完整頂板 (90cm)、底板 (90cm) 與對向楔型木之標準單柱支撐，依 FEMA 高度階梯表折減。",
+          defaults: { height_cm: 240, lumber: "4x4", slope_deg: 0, species: "df_syp" },
+          sop_steps: [
+            "1. 測量淨高 H_total 與傾角 θ，依公式扣除頂底板與 5 cm 楔木空間裁切支柱。",
+            "2. 裁切頂底板各 90 cm (3 ft)，頂部雙面釘設 30×30 cm 全結合板（8+5 = 13 支 8d 釘）。",
+            "3. 鋪設底板並置入對向楔型木同步敲緊，底部雙面釘設 15×30 cm 半結合板 (4+4=8 支 8d 釘)。",
+            "4. 以 16d 雙頭釘鎖固楔木防震退，保留半結合板視線便於巡檢楔木壓陷。"
+          ]
+        },
+        {
+          id: "v3_double_post", code: "V-03", category: "vertical", class_tier: "Class 2",
+          name_zh: "雙T型垂直支撐 (雙柱夾板)", name_en: "Double-T Spot Shore", sub_tag: "Class 2 雙柱點支撐｜≤8ft 16,000 lbs / 8–11ft 10,000 lbs",
+          summary: "高穩定性雙柱點支撐，頂部以 60×30 cm 雙結合板 (24釘) 鎖固；總高 > 180 cm (6 ft) 加設中段連結夾板 (16釘)。",
+          defaults: { height_cm: 260, spacing_cm: 60, overhang_cm: 15, lumber: "4x4", slope_deg: 0, species: "df_syp" },
+          sop_steps: [
+            "1. 量測淨高 H_total 並計算兩根支柱裁切長度，兩柱外距 60 cm (24\")、頂底板標準 90 cm (兩端各 15 cm 懸突)。",
+            "2. 於安全區正反雙面釘設頂部 60×30 cm 雙結合板（頂板 14 釘 + 左右柱各 5 釘 = 24 支 8d 釘）。",
+            "3. 若總高 > 180 cm (6 ft)，於雙柱中段雙面加釘 60×30 cm 中段結合板（左 8 + 右 8 = 16 支 8d 釘）。",
+            "4. 立起置於底板上，兩柱底同步對敲 1:6 楔木並釘設底部 15×30 cm 半結合板與雙頭鎖楔釘。"
+          ]
+        },
+        {
+          id: "v4_laced_post", code: "V-04", category: "vertical", class_tier: "Class 3",
+          name_zh: "多柱框架箱型支撐", name_en: "Laced Post Shore (Class 3 Tower)", sub_tag: "Class 3 四柱三維塔架｜四面 K/X 斜撐｜上限 510 cm",
+          summary: "由兩組雙柱支撐以四面水平中板與四面 K/X 型斜撐結合之 Class 3 三維立體塔架，可供高危重載與 Safe Haven。",
+          defaults: { height_cm: 280, spacing_cm: 120, lumber: "4x4", brace_lumber: "2x6", brace_pattern: "k_brace", slope_deg: 0, species: "df_syp" },
+          sop_steps: [
+            "1. 於安全區預組兩榀相同規格雙柱主框架（含頂板、雙面全結合板與平面內斜撐）。",
+            "2. 平行立起置於平行底板上（4×4 柱距 ≤ 120 cm；6×6 ≤ 150 cm，兩端懸突 30 cm）。",
+            "3. 四面釘設 2×6 水平中板與 K/X 型對角斜撐（單支 ≤ 225 cm，每端 5 支 16d 塗層釘）。",
+            "4. 四柱底同步對敲楔木均勻受壓，並以 16d 雙頭釘鎖固楔木。"
+          ]
+        },
+        {
+          id: "v5_box_cribbing", code: "V-05", category: "vertical", class_tier: "Class 3",
+          name_zh: "井字型枕木堆疊支撐", name_en: "Box Cribbing", sub_tag: "重型橫紋承載 L=A×N×P｜4×4 四點 10,900 kg｜上限 120 cm",
+          summary: "90° 交錯堆疊高穩定支撐墩（4×4 四交點 24,000 lbs / 6×6 60,000 lbs），嚴守「手不入箱」與「單層 ≤ 2 堆疊物」。",
+          defaults: { height_cm: 90, crib_length_cm: 120, lumber: "4x4", members_per_layer: 2, slope_deg: 0, species: "df_syp" },
+          sop_steps: [
+            "1. 整平地面後平行鋪設底層 2~3 支枕木，確認四端懸突 (Overhang) ≥ 10 cm (4\")。",
+            "2. 每層 90° 交錯堆疊，嚴守「手不進入堆疊空間」與「總高 ≤ 120 cm (4 ft)」。",
+            "3. 斜樓板 (≤ 15°) 僅於縱向枕木層高側置 1 塊標準 30×10×5 cm 楔木，確保每夾層 ≤ 2 個堆疊物。"
+          ]
+        },
+        {
+          id: "v6_sloped_type1", code: "V-06", category: "vertical", class_tier: "Class 2",
+          name_zh: "斜樓板支撐 Type 1 (低角評估)", name_en: "Sloped Floor Type 1 (≤15°)", sub_tag: "緩斜 ≤15°｜FEMA 不建議於重型 RC 倒塌單獨使用",
+          summary: "針對 5°~15° 緩斜樓板之摩擦調整參考構型；FEMA SOG 提醒重型混凝土斜板應優先採用 Type 2 或 Type 3。",
+          defaults: { height_short_cm: 200, spacing_cm: 120, slope_deg: 10, lumber: "4x4", brace_lumber: "2x6", species: "df_syp" },
+          sop_steps: [
+            "1. 確認斜樓板傾角 ≤ 15° 並評估非重型滑移風險（重載請直上 Type 2/3）。",
+            "2. 依高差裁切長短柱並於柱頂切 θ 斜角，組裝斜撐、全結合板與 60 cm 止滑擋塊 (14 支 16d 釘)。",
+            "3. 底部對敲楔木並以雙頭釘鎖固。"
+          ]
+        },
+        {
+          id: "v7_sloped_type2", code: "V-07", category: "vertical", class_tier: "Class 3",
+          name_zh: "斜樓板支撐 Type 2 (傾斜柱式)", name_en: "Sloped Floor Type 2 (Hinging Slab)", sub_tag: "Class 3 鉸接斜板 5°~45°｜柱正交於斜板｜嚴禁楔木",
+          summary: "用於仍與主結構相連之鉸接斜板：支柱與斜板呈 90° 正交，底板長柱側保留 ≥ 75 cm，嚴禁使用楔型木。",
+          defaults: { height_short_cm: 180, spacing_cm: 120, slope_deg: 25, lumber: "4x4", brace_lumber: "2x6", species: "df_syp" },
+          sop_steps: [
+            "1. 量測傾角 θ (5°~45°)，確認為仍與主結構鉸接相連之斜板（> 45° 改依 Raker 原則）。",
+            "2. 裁切頂板 (S+60cm) 與加長底板（短柱側 30 cm、長柱側保留 ≥ 75 cm）。",
+            "3. 支柱與頂板 90° 正交鎖全結合板，柱底斜切 θ 貼合底板。",
+            "4. 嚴禁使用楔型木！柱底以 60 cm 擋塊 (14 支 16d 塗層釘) 與全結合板鎖死於錨固底板。"
+          ]
+        },
+        {
+          id: "v8_sloped_type3", code: "V-08", category: "vertical", class_tier: "Class 3",
+          name_zh: "斜樓板支撐 Type 3 (垂直柱式)", name_en: "Sloped Floor Type 3 (Unconnected)", sub_tag: "Class 3 斷裂滑移斜板 5°~45°｜柱鉛垂｜須底板錨定",
+          summary: "用於已與結構斷裂具滑移風險之斜板：支柱鉛垂、頂板長側懸突 ≥ 75 cm 釘止滑擋塊，底板須錨固抵抗下滑推力。",
+          defaults: { height_short_cm: 180, spacing_cm: 120, slope_deg: 25, lumber: "4x4", brace_lumber: "2x6", species: "df_syp" },
+          sop_steps: [
+            "1. 量測傾角 θ (5°~45°) 與水平柱距，確認底板錨定方案（膨脹錨栓或地錨樁）。",
+            "2. 裁切頂板（短側懸突 30 cm、長側 ≥ 75 cm）與底板（兩端各 30 cm）。",
+            "3. 支柱頂端斜切 θ 並於頂板下緣釘設 60 cm 止滑擋塊 (14 支 16d 塗層釘) 與全結合板。",
+            "4. 雙柱鉛垂就位，底部對敲楔木鎖雙頭釘並補齊對角與水平連繫斜撐。"
+          ]
+        },
+        {
+          id: "v9_window_door", code: "V-09", category: "vertical", class_tier: "Class 2",
+          name_zh: "門窗開口垂直支撐", name_en: "Window / Door Opening Shore", sub_tag: "Class 2 開口補強｜4×4 額定 2,000 lbs (907 kg)｜6×6 6,000 lbs",
+          summary: "受損門窗與破口補強框架；頂樑受彎且採楔木緊迫，FEMA 額定 4×4 = 907 kg、6×6 = 2,722 kg，預製式長寬各減 3.8 cm。",
+          defaults: { height_cm: 210, width_cm: 100, lumber: "4x4", species: "df_syp" },
+          sop_steps: [
+            "1. 測量最窄淨寬 W 與最低淨高 H（高危區優先採安全區 Prefab 預製式：長寬各減 3.8 cm / 1.5\"）。",
+            "2. 裁切頂樑與底檻並以對向楔木水平迫緊，嚴禁過度猛敲震落受損過樑。",
+            "3. 裁切左右立柱立於底檻頂緊頂樑，四角優先釘設 15×30 cm 半結合板 (4+4=8 支 8d 釘) 降低震動。",
+            "4. 內側釘設限位阻擋塊並以雙頭釘鎖固 4 組楔木；非通行開口雙面加設 2×4 交叉斜撐。"
+          ]
+        },
+        {
+          id: "l1_solid_sole_raker", code: "L-01", category: "lateral", class_tier: "Class 3",
+          name_zh: "實心底板斜撐", name_en: "Solid Sole Raker Shore", sub_tag: "Class 3 首選全三角斜撐｜4×4 1,134 kg / 6×6 1,633 kg｜14/20/29 釘",
+          summary: "FEMA 首選全三角形牆面斜撐（必須 ≥ 2 組串聯）。依 4×4/6×6 × 45°/60° 動態套用 14/20/29 釘擋塊與牆／地錨規定。",
+          defaults: { insertion_height_cm: 240, angle_deg: 45, shore_count: 2, shore_spacing_cm: 200, lumber: "4x4", brace_lumber: "2x6", species: "df_syp" },
+          sop_steps: [
+            "1. 選定樓板擱柵下方插入點 H_insertion 與角度 θ（首選 45°，上限 60°，嚴禁 > 60°）。",
+            "2. 裁切斜撐桿（45°+7cm / 60°+9cm Return Cut 平肩回切口），確保木對木滿面承壓。",
+            "3. 依斷面與角度釘設頂部與底部擋塊（14 / 20 / 29 支 16d 塗層釘）及雙面 30×30 cm 全結合板 (13 支 8d)。",
+            "4. 牆板打設 1/2\" 膨脹錨栓（45°≥2支 / 60°≥3支），底板設止推錨座 (每側 7 支 16d) 與地錨樁 (土≥4 / 鋪面≥2)。",
+            "5. ≥ 2 組並聯（間距 ≤ 244 cm / 8 ft），以 2×6 水平連繫板與 X 型斜撐鎖成 Class 3 系統。"
+          ]
+        },
+        {
+          id: "l2_split_sole_raker", code: "L-02", category: "lateral", class_tier: "Class 3",
+          name_zh: "分離式底板斜撐", name_en: "Split Sole Raker Shore", sub_tag: "Class 3 瓦礫/不平地面適用｜底槽 +30 cm｜4×4 1,134 kg / 6×6 1,633 kg",
+          summary: "牆腳堆積瓦礫無法鋪設連續底板時採用，以分離底槽/墊木與止推錨定承壓，同樣須 ≥ 2 組並聯成 Class 3 系統。",
+          defaults: { insertion_height_cm: 240, angle_deg: 45, shore_count: 2, shore_spacing_cm: 200, lumber: "4x4", brace_lumber: "2x6", species: "df_syp" },
+          sop_steps: [
+            "1. 量測 H_insertion 並計算斜撐長（加計 Return Cut 補償與 +30 cm 底槽錨固裕度）。",
+            "2. 固定垂直牆板並依 4×4/6×6 × 45°/60° 釘設頂部主剪力擋塊（14 / 20 / 29 支 16d 塗層釘）與牆錨栓。",
+            "3. 於落點設置 90 cm 分離底墊板／底槽並以鋼樁與止推錨座 (每側 7 釘) 牢靠錨固。",
+            "4. 架設斜撐、底部連桿、全結合板與 ≥ 2 組組間 X 型交叉斜撐。"
+          ]
+        },
+        {
+          id: "l3_flying_raker", code: "L-03", category: "lateral", class_tier: "Class 1",
+          name_zh: "飛躍式斜撐 (臨時懸空斜撐)", name_en: "Flying Raker Shore (Class 1)", sub_tag: "Class 1 臨時快速防護｜額定僅 1,000 lbs (454 kg)｜須升級 Class 3",
+          summary: "牆角重度瓦礫阻隔時之 Class 1 初期臨時斜撐（單組水平抗力僅 454 kg / 1,000 lbs），嚴禁長期替代正式 Class 3 斜撐。",
+          defaults: { insertion_height_cm: 240, angle_deg: 45, shore_count: 2, shore_spacing_cm: 200, lumber: "4x4", brace_lumber: "2x6", species: "df_syp" },
+          sop_steps: [
+            "1. 量測 H_insertion，於安全區地面預組懸空短牆板、主斜撐頂部節點與斜拉底撐桿 (Kick-Brace)。",
+            "2. 整體抬升使短牆板貼合危牆上半部（避開牆角瓦礫區），斜撐底端頂緊底槽與鋼製地錨樁。",
+            "3. 建立初期安全防護後，應儘速規劃升級為正式 Class 3 Solid / Split Sole Raker 系統。"
+          ]
+        },
+        {
+          id: "l4_double_raker", code: "L-04", category: "lateral", class_tier: "Class 3",
+          name_zh: "雙層複合斜撐系統", name_en: "Double / Tiered Raker System", sub_tag: "Class 3 多層高牆雙斜撐｜內外雙軌 + 完整中點撐與 X 斜撐",
+          summary: "針對 2~3 層高危牆於上下雙插入點配置內外平行斜撐，搭配動態高剪力擋塊、多層中點撐與組間 X 型斜撐。",
+          defaults: { insertion_height_cm: 330, angle_deg: 60, shore_count: 2, shore_spacing_cm: 200, lumber: "6x6", brace_lumber: "2x6", species: "df_syp" },
+          sop_steps: [
+            "1. 規劃上下雙插入點 H_upper 與 H_lower (約 0.55×H_upper)，分別計算內外斜撐長度與回切補償。",
+            "2. 於加長牆板與底板釘設兩組對應斷面角度之高剪力擋塊（14 / 20 / 29 支 16d 塗層釘）。",
+            "3. 安裝雙斜撐、牆板膨脹錨栓、中段貫穿連桿、底板止推錨座與地錨鋼樁。",
+            "4. 將 ≥ 2 組雙層 Raker（間距 ≤ 244 cm）以水平連繫板與 X 型斜撐結合成整體。"
+          ]
+        },
+        {
+          id: "l5_horizontal_shore", code: "L-05", category: "lateral", class_tier: "Class 2",
+          name_zh: "水平對撐系統", name_en: "Horizontal Shore (Wall-to-Wall)", sub_tag: "窄巷/雙牆對撐｜4×4 上限 305cm / 6×6 488cm｜NFPA 2500 Ch.6",
+          summary: "架設於平行失穩雙牆間（如巷道、走廊），透過垂直牆板與多層水平撐桿互抵側推力；通行型保留中央淨空，非通行型加 X 斜撐。",
+          defaults: { span_width_cm: 240, wall_height_cm: 300, strut_layers: 2, lumber: "4x4", brace_lumber: "2x6", species: "df_syp" },
+          sop_steps: [
+            "1. 測量兩平行牆面淨跨距 W_span，扣除雙牆板與 5 cm 楔木空間計算水平撐桿長度 L_strut。",
+            "2. 於安全區預釘兩側牆板下方承托擋塊（FEMA 14\" 基準 5 釘 / 18\" 強化 11 支 16d 塗層釘）。",
+            "3. 立起兩側牆板貼牆（不平處補木墊片 Shims），逐層架設水平撐桿並於一端同步敲緊對向楔木。",
+            "4. 鎖固全/半結合板、楔端角形墊塊 (3+3 釘)、雙頭鎖楔釘與垂直防落連繫板。"
+          ]
+        },
+        {
+          id: "l6_trench_horizontal", code: "L-06", category: "lateral", class_tier: "Class 3",
+          name_zh: "狹窄通道/溝槽重型水平頂撐", name_en: "Heavy Corridor / Trench Horizontal Shore", sub_tag: "NFPA 2500 Ch.11 / NFPA 1006 Ch.12｜護壁夾板 + 強背樑 + 吊掛板",
+          summary: "針對地下通道、深巷或坍塌溝槽之重型多層水平支撐，整合 1.8 cm 雙側護壁夾板 (Sheeting)、強背樑 (Strongbacks) 與防落吊掛板。",
+          defaults: { span_width_cm: 180, wall_height_cm: 240, strut_layers: 3, lumber: "6x6", brace_lumber: "2x4", species: "df_syp" },
+          sop_steps: [
+            "1. 依 NFPA 2500 Ch.11 評估土質與側壓，於兩側鋪設 1.8 cm 護壁夾板與 6×6 垂直強背樑。",
+            "2. 依垂直間距 ≤ 120 cm (4 ft) 配置多層水平撐桿，每層下方預釘 45 cm 承托擋塊 (11 支 16d 釘)。",
+            "3. 打入對向楔木迫緊並以雙頭釘鎖固，雙側垂直釘設 2×4 防落吊掛板（每交點 3 支 16d 釘）。",
+            "4. 持續監測溝壁／牆面變位與滲水，確保救援通道淨空安全。"
+          ]
+        }
+      ]
+    };
+
+    const CLASS_MAP = {
+      v1_t_spot: "Class 1", v2_single_post: "Class 2", v3_double_post: "Class 2",
+      v4_laced_post: "Class 3", v5_box_cribbing: "Class 3", v6_sloped_type1: "Class 2",
+      v7_sloped_type2: "Class 3", v8_sloped_type3: "Class 3", v9_window_door: "Class 2",
+      l1_solid_sole_raker: "Class 3", l2_split_sole_raker: "Class 3", l3_flying_raker: "Class 1",
+      l4_double_raker: "Class 3", l5_horizontal_shore: "Class 2", l6_trench_horizontal: "Class 3"
+    };
+
+    const state = {
+      db: FALLBACK_SHORING_DB,
+      categoryFilter: "all",
+      searchQuery: "",
+      activeShoreId: "v4_laced_post",
+      viewMode: "2d",
+      params: Object.assign({ species: "df_syp" }, FALLBACK_SHORING_DB.shoring_types[3].defaults)
+    };
+
+    async function initApp() {
+      try {
+        const res = await fetch("./src/shoring_db_cm.json?v=6.0");
+        if (res.ok) {
+          const fetched = await res.json();
+          if (fetched && Array.isArray(fetched.shoring_types)) {
+            state.db = fetched;
+          }
+        }
+      } catch (e) {
+        // file:// 離線模式自動使用完整內建 v6.0 資料庫
+      }
+      const savedTheme = localStorage.getItem("tpe-usar-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        applyTheme(savedTheme);
+      }
+      const meta = getActiveShoreMeta();
+      state.params = Object.assign({ species: "df_syp" }, meta.defaults);
+      bindGlobalEvents();
+      renderShoreList();
+      renderControlsForActiveShore();
+      updateSimulation();
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const btn = document.getElementById("btn-theme-toggle");
+      if (btn) {
+        btn.textContent = theme === "dark" ? "☀️ 日間模式" : "🌙 戰術暗色";
+      }
+      try {
+        localStorage.setItem("tpe-usar-theme", theme);
+      } catch (e) {}
+    }
+
+    function getActiveShoreMeta() {
+      return (
+        state.db.shoring_types.find((s) => s.id === state.activeShoreId) ||
+        state.db.shoring_types[0]
+      );
+    }
+
+    function selectShore(shoreId, customParams) {
+      const currentSpecies = state.params.species || "df_syp";
+      state.activeShoreId = shoreId;
+      const meta = getActiveShoreMeta();
+      state.params = Object.assign({ species: currentSpecies }, meta.defaults, customParams || {});
+      renderShoreList();
+      renderControlsForActiveShore();
+      updateSimulation();
+    }
+
+    function renderShoreList() {
+      const container = document.getElementById("shore-list");
+      const q = (state.searchQuery || "").trim().toLowerCase();
+      const items = state.db.shoring_types.filter((s) => {
+        if (state.categoryFilter !== "all" && s.category !== state.categoryFilter) return false;
+        if (!q) return true;
+        const tier = (s.class_tier || CLASS_MAP[s.id] || "").toLowerCase();
+        return (
+          s.code.toLowerCase().includes(q) ||
+          s.name_zh.toLowerCase().includes(q) ||
+          (s.name_en || "").toLowerCase().includes(q) ||
+          (s.sub_tag || "").toLowerCase().includes(q) ||
+          tier.includes(q)
+        );
+      });
+
+      const countBadge = document.getElementById("count-badge");
+      if (countBadge) countBadge.textContent = `${items.length} / ${state.db.shoring_types.length} 系統`;
+
+      if (!items.length) {
+        container.innerHTML = `<div style="padding:1.2rem;text-align:center;color:var(--text-muted);font-size:0.8rem;">找不到符合「${state.searchQuery}」的支撐系統</div>`;
+        return;
+      }
+
+      container.innerHTML = items
+        .map((s) => {
+          const isActive = s.id === state.activeShoreId ? "active" : "";
+          const tier = s.class_tier || CLASS_MAP[s.id] || "Class 2";
+          const tierCls = tier.includes("1") ? "c1" : tier.includes("3") ? "c3" : "c2";
+          return `
+            <button type="button" class="shore-item ${isActive}" data-shore-id="${s.id}">
+              <div class="shore-item-top">
+                <span class="shore-name-zh">${s.name_zh}</span>
+                <span class="shore-badges">
+                  <span class="class-badge ${tierCls}">${tier}</span>
+                  <span class="shore-code">${s.code}</span>
+                </span>
+              </div>
+              <div class="shore-sub">${s.sub_tag}</div>
+            </button>
+          `;
+        })
+        .join("");
+
+      container.querySelectorAll(".shore-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectShore(btn.getAttribute("data-shore-id"));
+        });
+      });
+    }
+
+    function createRangeControl(key, label, min, max, step, unit, presets) {
+      const val = state.params[key] !== undefined ? state.params[key] : min;
+      const presetHtml = (presets || [])
+        .map((p) => `<button type="button" class="preset-pill" data-key="${key}" data-val="${p.val}">${p.label}</button>`)
+        .join("");
+      return `
+        <div class="control-group">
+          <div class="control-label-row">
+            <span>${label}</span>
+            <span class="control-val-badge" id="badge-${key}">${val} ${unit}</span>
+          </div>
+          <div class="slider-input-row">
+            <input type="range" data-param="${key}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${label}" />
+            <input type="number" data-param="${key}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${label}數值" />
+          </div>
+          ${presetHtml ? `<div class="preset-pills">${presetHtml}</div>` : ""}
+        </div>
+      `;
+    }
+
+    function createSelectControl(key, label, options) {
+      const val = state.params[key];
+      const optsHtml = options
+        .map((o) => `<option value="${o.value}" ${o.value == val ? "selected" : ""}>${o.label}</option>`)
+        .join("");
+      return `
+        <div class="control-group">
+          <div class="control-label-row">
+            <span>${label}</span>
+          </div>
+          <select data-param="${key}" aria-label="${label}">${optsHtml}</select>
+        </div>
+      `;
+    }
+
+    function renderControlsForActiveShore() {
+      const id = state.activeShoreId;
+      const box = document.getElementById("controls-container");
+      let html = "";
+
+      // 主木材斷面選擇
+      html += createSelectControl("lumber", "主結構角材斷面 (D_lumber)", [
+        { value: "4x4", label: "4×4 角材 (名義 10×10 / 實寸 8.9×8.9 cm)" },
+        { value: "6x6", label: "6×6 角材 (名義 15×15 / 實寸 14.0×14.0 cm)" }
+      ]);
+
+      // FEMA SOG 木材樹種折減選擇器 (v6.0 新增)
+      html += createSelectControl("species", "🌲 木材樹種折減 (FEMA SOG Species)", [
+        { value: "df_syp", label: "花旗松 / 南方松 (Douglas Fir / SYP — 100%)" },
+        { value: "hem_spf", label: "鐵杉 / SPF (Hem-Fir / SPF — 折減 -15%)" },
+        { value: "cedar_soft", label: "東部軟木 / 紅雪松 (Softwood / Cedar — 折減 -25%)" }
+      ]);
+
+      if (id === "v1_t_spot" || id === "v2_single_post") {
+        html += createRangeControl("height_cm", "樓地板支撐總高 (H_total)", 120, 360, 5, "cm", [
+          { label: "8ft 基準 240cm", val: 240 },
+          { label: "10ft 300cm", val: 300 },
+          { label: "11ft 上限 335cm", val: 335 }
+        ]);
+        html += createRangeControl("slope_deg", "接觸樓板傾角 (θ: 0°~15°)", 0, 20, 1, "°", [
+          { label: "水平 0°", val: 0 },
+          { label: "微斜 5°", val: 5 },
+          { label: "緩斜 10°", val: 10 },
+          { label: "上限 15°", val: 15 }
+        ]);
+      } else if (id === "v3_double_post") {
+        html += createRangeControl("height_cm", "樓地板支撐總高 (H_total / 上限 366cm)", 150, 390, 5, "cm", [
+          { label: "單層 175cm", val: 175 },
+          { label: "8ft 滿載 240cm", val: 240 },
+          { label: "中段夾板 260cm", val: 260 },
+          { label: "12ft 上限 360cm", val: 360 }
+        ]);
+        html += createRangeControl("spacing_cm", "雙柱外緣間距 (S_outer)", 50, 75, 5, "cm", [
+          { label: "標準 60cm (24\")", val: 60 },
+          { label: "窄距 50cm (18\")", val: 50 }
+        ]);
+        html += createRangeControl("overhang_cm", "頂底板兩端懸突 (Overhang)", 15, 30, 5, "cm", [
+          { label: "標準 15cm (90cm)", val: 15 },
+          { label: "加長 30cm (120cm)", val: 30 }
+        ]);
+        html += createRangeControl("slope_deg", "接觸樓板傾角 (θ: 0°~15°)", 0, 20, 1, "°", [
+          { label: "水平 0°", val: 0 },
+          { label: "微斜 5°", val: 5 },
+          { label: "緩斜 10°", val: 10 }
+        ]);
+      } else if (id === "v4_laced_post") {
+        html += createRangeControl("height_cm", "樓地板支撐總高 (H_short 基準)", 150, 540, 5, "cm", [
+          { label: "單層 175cm", val: 175 },
+          { label: "1層中板 280cm", val: 280 },
+          { label: "2層中板 380cm", val: 380 },
+          { label: "17ft 上限 510cm", val: 510 }
+        ]);
+        html += createRangeControl("spacing_cm", "四柱中心間距 (4×4 ≤120 / 6×6 ≤150cm)", 80, 180, 5, "cm", [
+          { label: "4ft 120cm", val: 120 },
+          { label: "5ft 150cm", val: 150 }
+        ]);
+        html += createRangeControl("slope_deg", "接觸樓板傾角 (θ: 0°~15°)", 0, 20, 1, "°", [
+          { label: "水平 0°", val: 0 },
+          { label: "微斜 5°", val: 5 },
+          { label: "緩斜 10°", val: 10 }
+        ]);
+        html += createSelectControl("brace_pattern", "對角斜撐幾何構型", [
+          { value: "k_brace", label: "K 型對角斜撐 (K-Brace：上下交會於中板)" },
+          { value: "x_brace", label: "前後反向 X 型斜撐 (X-Brace：前後交叉)" }
+        ]);
+        html += createSelectControl("brace_lumber", "水平中板與斜撐板材", [
+          { value: "2x6", label: "2×6 板材 (5×15 cm｜端點 5 釘)" },
+          { value: "2x4", label: "2×4 板材 (5×10 cm｜端點 3 釘)" }
+        ]);
+      } else if (id === "v5_box_cribbing") {
+        html += createRangeControl("height_cm", "枕木堆疊總高 (上限 120 cm / 4 ft)", 30, 150, 5, "cm", [
+          { label: "低墩 60cm", val: 60 },
+          { label: "標準 90cm", val: 90 },
+          { label: "4ft 上限 120cm", val: 120 }
+        ]);
+        html += createSelectControl("members_per_layer", "每層枕木排列交點數 (N)", [
+          { value: 2, label: "2×2 標準井字 (4 交點 = 10,900 kg)" },
+          { value: 3, label: "3×3 密集井字 (9 交點 = 24,500 kg)" }
+        ]);
+        html += createRangeControl("crib_length_cm", "枕木單支長度 (每邊懸突 ≥10cm)", 90, 180, 10, "cm", [
+          { label: "標準 120cm", val: 120 },
+          { label: "加長 150cm", val: 150 }
+        ]);
+        html += createRangeControl("slope_deg", "接觸樓板傾角 (上限 15°)", 0, 25, 1, "°", [
+          { label: "水平 0°", val: 0 },
+          { label: "緩斜 10°", val: 10 },
+          { label: "上限 15°", val: 15 }
+        ]);
+      } else if (id === "v6_sloped_type1" || id === "v7_sloped_type2" || id === "v8_sloped_type3") {
+        html += createRangeControl("slope_deg", "斜樓板傾斜角度 (θ: 5°~45°)", 5, 45, 1, "°", [
+          { label: "10° 緩坡", val: 10 },
+          { label: "25° 中斜", val: 25 },
+          { label: "40° 陡斜", val: 40 }
+        ]);
+        html += createRangeControl("height_short_cm", "短柱側基準高度 (H_short)", 120, 280, 5, "cm", [
+          { label: "160 cm", val: 160 },
+          { label: "180 cm", val: 180 },
+          { label: "220 cm", val: 220 }
+        ]);
+        html += createRangeControl("spacing_cm", "雙柱間距 (S_spacing)", 90, 180, 5, "cm", [
+          { label: "4ft 120cm", val: 120 },
+          { label: "5ft 150cm", val: 150 }
+        ]);
+        html += createSelectControl("brace_lumber", "對角斜撐板材", [
+          { value: "2x6", label: "2×6 板材 (5×15 cm｜端點 5 釘)" },
+          { value: "2x4", label: "2×4 板材 (5×10 cm｜端點 3 釘)" }
+        ]);
+      } else if (id === "v9_window_door") {
+        html += createRangeControl("height_cm", "門窗開口淨高 (H_opening)", 90, 270, 5, "cm", [
+          { label: "窗框 120cm", val: 120 },
+          { label: "標準門 210cm", val: 210 },
+          { label: "8ft 基準 244cm", val: 244 }
+        ]);
+        html += createRangeControl("width_cm", "門窗開口淨寬 (4×4≤305 / 6×6≤488cm)", 60, 320, 5, "cm", [
+          { label: "單扇門 90cm", val: 90 },
+          { label: "雙開門 160cm", val: 160 },
+          { label: "寬窗 240cm", val: 240 }
+        ]);
+      } else if (
+        id === "l1_solid_sole_raker" ||
+        id === "l2_split_sole_raker" ||
+        id === "l3_flying_raker" ||
+        id === "l4_double_raker"
+      ) {
+        html += createRangeControl("insertion_height_cm", "牆面插入點高度 (H_insertion)", 150, 420, 5, "cm", [
+          { label: "8ft 240cm", val: 240 },
+          { label: "10ft 300cm", val: 300 },
+          { label: "12ft 360cm", val: 360 }
+        ]);
+        html += createRangeControl("angle_deg", "Raker 斜撐角 (45° 首選 / 60° 上限)", 35, 65, 5, "°", [
+          { label: "45° 首選 (14/20釘)", val: 45 },
+          { label: "60° 上限 (20/29釘)", val: 60 }
+        ]);
+        html += createRangeControl("shore_count", "並聯架設 Raker 組數 (Class 3 須 ≥2)", 1, 4, 1, "組", [
+          { label: "標準 2 組", val: 2 },
+          { label: "大牆 3 組", val: 3 },
+          { label: "長牆 4 組", val: 4 }
+        ]);
+        html += createRangeControl("shore_spacing_cm", "兩組 Raker 間距 (上限 ≤244 cm / 8 ft)", 120, 300, 10, "cm", [
+          { label: "6ft 180cm", val: 180 },
+          { label: "8ft 上限 240cm", val: 240 }
+        ]);
+        html += createSelectControl("brace_lumber", "連桿與組間 X 型斜撐板材", [
+          { value: "2x6", label: "2×6 板材 (5×15 cm｜端點 5 釘)" },
+          { value: "2x4", label: "2×4 板材 (5×10 cm｜端點 3 釘)" }
+        ]);
+      } else if (id === "l5_horizontal_shore" || id === "l6_trench_horizontal") {
+        html += createRangeControl("span_width_cm", "兩牆水平淨跨距 (4×4≤305 / 6×6≤488cm)", 100, 380, 5, "cm", [
+          { label: "窄巷 180cm", val: 180 },
+          { label: "8ft 240cm", val: 240 },
+          { label: "10ft 305cm", val: 305 }
+        ]);
+        html += createRangeControl("wall_height_cm", "垂直牆板 / 強背樑長度", 180, 360, 10, "cm", [
+          { label: "240 cm", val: 240 },
+          { label: "300 cm", val: 300 }
+        ]);
+        html += createRangeControl("strut_layers", "水平頂撐橫樑層數", 2, 4, 1, "層", [
+          { label: "2 層 (通行)", val: 2 },
+          { label: "3 層 (重載)", val: 3 },
+          { label: "4 層", val: 4 }
+        ]);
+      }
+
+      // 動態錨定 / 核對速查卡 (自動依目前支撐顯示關鍵重點)
+      html += `<div class="control-group highlight-box" id="dynamic-quick-card"></div>`;
+      box.innerHTML = html;
+
+      box.querySelectorAll("[data-param]").forEach((el) => {
+        el.addEventListener("input", (e) => {
+          const key = e.target.getAttribute("data-param");
+          const raw = e.target.value;
+          const val = raw !== "" && !isNaN(Number(raw)) ? Number(raw) : raw;
+          state.params[key] = val;
+
+          box.querySelectorAll(`[data-param="${key}"]`).forEach((peer) => {
+            if (peer !== e.target) peer.value = val;
+          });
+          const badge = document.getElementById(`badge-${key}`);
+          if (badge) {
+            const unitText = badge.textContent.split(" ").slice(1).join(" ");
+            badge.textContent = `${val} ${unitText}`;
+          }
+          updateSimulation();
+        });
+      });
+
+      box.querySelectorAll(".preset-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const key = pill.getAttribute("data-key");
+          const val = Number(pill.getAttribute("data-val"));
+          state.params[key] = val;
+          renderControlsForActiveShore();
+          updateSimulation();
+        });
+      });
+    }
+
+    function updateSimulation() {
+      const meta = getActiveShoreMeta();
+      const result = window.ShoringCalculator.calculateShore(state.activeShoreId, state.params);
+      const spInfo = window.ShoringCalculator.SPECIES_TABLE[state.params.species] || window.ShoringCalculator.SPECIES_TABLE.df_syp;
+
+      // 1. KPI 更新
+      const loadEl = document.getElementById("kpi-load");
+      const loadLbsEl = document.getElementById("kpi-load-lbs");
+      const spTag = document.getElementById("kpi-species-tag");
+      if (spTag) {
+        spTag.textContent = spInfo.badge;
+        spTag.style.background = spInfo.factor < 1 ? "var(--accent-amber-soft)" : "var(--accent-emerald-soft)";
+        spTag.style.color = spInfo.factor < 1 ? "var(--accent-amber)" : "var(--accent-emerald)";
+      }
+
+      if (result.slenderness) {
+        loadEl.textContent = `${result.slenderness.allowable_load_kg.toLocaleString()} kg`;
+        loadLbsEl.textContent = `約 ${result.slenderness.allowable_load_lbs.toLocaleString()} lbs (${meta.code})`;
+
+        const slenEl = document.getElementById("kpi-slenderness");
+        const slenSub = document.getElementById("kpi-slenderness-status");
+        slenEl.textContent =
+          state.activeShoreId === "v5_box_cribbing"
+            ? `高寬比 ${result.slenderness.slenderness_ratio}`
+            : `L/D = ${result.slenderness.slenderness_ratio}`;
+        slenEl.style.color = result.slenderness.is_safe ? "var(--accent-emerald)" : "var(--accent-red)";
+        slenSub.textContent = result.slenderness.is_safe
+          ? `合格 ≤ ${result.slenderness.max_ratio} (有效長 ${result.slenderness.unbraced_length_cm} cm)`
+          : `超限 > ${result.slenderness.max_ratio}！建議加中板或升級 6×6`;
+      }
+
+      const dimEl = document.getElementById("kpi-primary-dim");
+      const tierEl = document.getElementById("kpi-tier-desc");
+      if (result.geometry.L_raker) {
+        dimEl.textContent = `斜撐 ${result.geometry.L_raker} cm`;
+        tierEl.textContent = `頂擋塊 ${result.geometry.top_cleat_cm}cm(${result.geometry.top_cleat_nails}釘)｜底 ${result.geometry.bot_cleat_nails}釘`;
+      } else if (result.geometry.L_beam) {
+        dimEl.textContent = `柱 ${result.geometry.L_post} / 樑 ${result.geometry.L_beam} cm`;
+        tierEl.textContent = `Prefab 外框 ${result.geometry.L_prefab_w}×${result.geometry.L_prefab_h} cm (-3.8cm)`;
+      } else if (result.geometry.L_post_tall && result.geometry.slope_deg > 0) {
+        dimEl.textContent = `長柱 ${result.geometry.L_post_tall} / 短 ${result.geometry.L_post_short} cm`;
+        tierEl.textContent = `傾角 θ=${result.geometry.slope_deg}° ｜ 頂板 ${result.geometry.L_header || result.geometry.L_plate} cm`;
+      } else if (result.geometry.L_post) {
+        dimEl.textContent = `柱長 ${result.geometry.L_post} cm`;
+        tierEl.textContent =
+          result.geometry.slope_deg > 0
+            ? `傾角 θ=${result.geometry.slope_deg}° (柱頂斜切)`
+            : result.tier_info
+            ? result.tier_info.tier_label
+            : "標準垂直配置";
+      } else if (result.geometry.num_layers) {
+        dimEl.textContent =
+          result.geometry.slope_deg > 0
+            ? `${result.geometry.num_layers} 層 (+${result.geometry.per_layer_deg}°/層)`
+            : `共 ${result.geometry.num_layers} 層枕木`;
+        tierEl.textContent = `${result.geometry.contact_points} 交點 ｜ 斜度 ${result.geometry.slope_deg}° (≤15°)`;
+      } else if (result.geometry.L_strut) {
+        dimEl.textContent = `橫樑 ${result.geometry.L_strut} cm`;
+        tierEl.textContent = `共 ${result.geometry.strut_layers} 層水平頂撐`;
+      }
+
+      document.getElementById("kpi-weight").textContent = `${result.summary.total_wood_weight_kg} kg`;
+      document.getElementById("kpi-nails").textContent = `8d: ${result.summary.total_nails_8d} ｜ 16d: ${result.summary.total_nails_16d} ｜ 雙頭: ${result.summary.total_nails_duplex}`;
+      document.getElementById("total-linear-m").textContent = `木材總長 ${result.summary.total_linear_m} m`;
+
+      // 動態右側速查卡
+      const quickCard = document.getElementById("dynamic-quick-card");
+      if (quickCard) {
+        if (result.geometry.L_raker) {
+          quickCard.innerHTML = `
+            <div class="control-label-row"><span style="color:var(--accent-cyan);">⚓ FEMA Raker 擋塊與錨定速核</span></div>
+            <div style="font-size:0.75rem;color:var(--text-secondary);display:flex;flex-direction:column;gap:0.28rem;">
+              <div>• <b>頂部擋塊</b>：<code>${result.geometry.top_cleat_cm} cm</code> → <b>${result.geometry.top_cleat_nails} 支 16d Cooler 釘</b></div>
+              <div>• <b>底部擋塊</b>：<code>${result.geometry.bot_cleat_cm} cm</code> → <b>${result.geometry.bot_cleat_nails} 支 16d Cooler 釘</b></div>
+              <div>• <b>牆板膨脹錨栓 (1/2")</b>：每組 <b>≥ ${result.geometry.wall_anchors} 支</b> (埋深 ≥ 10 cm)</div>
+              <div>• <b>地錨鋼樁 (1"×36")</b>：土壤 <b>≥ ${result.geometry.soil_pickets} 支</b> ／ 鋪面 <b>≥ ${result.geometry.pave_pickets} 支</b></div>
+              <div>• <b>底板止推錨座</b>：每側 <b>7 支 16d 釘</b> (雙側 14 釘)</div>
+            </div>`;
+        } else {
+          quickCard.innerHTML = `
+            <div class="control-label-row"><span style="color:var(--accent-cyan);">🔨 FEMA SOG / DHS BIPS 08 釘法速查</span></div>
+            <div style="font-size:0.75rem;color:var(--text-secondary);display:flex;flex-direction:column;gap:0.28rem;">
+              <div>• <b>半結合板 15×30cm</b>：8d 釘 (4+4 = <b>8 釘</b>)</div>
+              <div>• <b>全結合板 30×30cm</b>：8d 釘 (3-2-3 八釘 + 5 梅花 = <b>13 釘</b>)</div>
+              <div>• <b>雙結合板 60×30cm</b>：8d 釘 (14+5+5 = <b>24 釘</b>)</div>
+              <div>• <b>連結板端點</b>：2×4 打 <b>3 釘</b> ｜ 2×6 打 <b>5 釘</b> (16d Cooler 首選)</div>
+              <div>• <b>楔木鎖固</b>：成對 1:6 楔木 + <b>8d/16d 雙頭釘</b> (禁砸平上頭)</div>
+            </div>`;
+        }
+      }
+
+      // 2. 警示與公式
+      document.getElementById("alerts-box").innerHTML = result.warnings
+        .map((w) => `<div class="alert-banner ${w.level}">${w.text}</div>`)
+        .join("");
+
+      document.getElementById("formula-list").innerHTML = result.formulas_used
+        .map((f) => `<li>${f}</li>`)
+        .join("");
+
+      // 3. 渲染 SVG
+      document.getElementById("blueprint-title").textContent = `[${meta.code}] ${meta.name_zh} — ${meta.summary}`;
+      document.getElementById("svg-viewport").innerHTML = window.ShoringBlueprint.renderBlueprintSVG(
+        result,
+        meta,
+        state.viewMode
+      );
+      const fastenerPageSvgBox = document.getElementById("fastener-page-svg-box");
+      if (fastenerPageSvgBox && window.ShoringBlueprint.renderFastenerDetailSVG) {
+        fastenerPageSvgBox.innerHTML = window.ShoringBlueprint.renderFastenerDetailSVG(result, meta);
+      }
+
+      // 4. 裁切表
+      document.getElementById("cutlist-tbody").innerHTML = result.cut_list
+        .map(
+          (item) => `
+          <tr>
+            <th>${item.part}</th>
+            <td>${item.material}</td>
+            <td class="mono-num">${item.width_cm ? `${item.width_cm} × ${item.length_cm} cm` : `${item.length_cm} cm`}</td>
+            <td class="mono-num">${item.qty}</td>
+            <td>${item.cut_angle} — <span style="color:var(--text-muted);">${item.note}</span></td>
+            <td class="mono-num">${item.weight_kg} kg</td>
+          </tr>`
+        )
+        .join("");
+
+      // 5. 鐵釘表
+      document.getElementById("fastener-tbody").innerHTML = result.fasteners
+        .map(
+          (f) => `
+          <tr>
+            <th>${f.component}</th>
+            <td>${f.nail_spec}</td>
+            <td>${f.pattern}</td>
+            <td class="mono-num">${f.qty_sets}</td>
+            <td class="mono-num">${f.total_nails} 支</td>
+          </tr>`
+        )
+        .join("");
+
+      // 6. SOP
+      document.getElementById("sop-container").innerHTML = (meta.sop_steps || [])
+        .map((step) => `<div class="sop-step">${step}</div>`)
+        .join("");
+    }
+
+    function switchMainTab(tabName, focusTab) {
+      const tabs = Array.from(document.querySelectorAll('#main-tablist [role="tab"]'));
+      const panels = {
+        simulator: document.getElementById("tabpanel-simulator"),
+        fasteners: document.getElementById("tabpanel-fasteners"),
+        standards: document.getElementById("tabpanel-standards")
+      };
+
+      tabs.forEach((btn) => {
+        const isSelected = btn.getAttribute("data-tab") === tabName;
+        btn.setAttribute("aria-selected", String(isSelected));
+        btn.tabIndex = isSelected ? 0 : -1;
+        if (isSelected && focusTab) btn.focus();
+      });
+
+      Object.entries(panels).forEach(([key, panel]) => {
+        if (!panel) return;
+        if (key === tabName) {
+          panel.removeAttribute("hidden");
+        } else {
+          panel.setAttribute("hidden", "until-found");
+        }
+      });
+    }
+
+    function exportCurrentSVG() {
+      const svgEl = document.querySelector("#svg-viewport svg");
+      if (!svgEl) return;
+      const meta = getActiveShoreMeta();
+      const blob = new Blob([svgEl.outerHTML], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `TPE_USAR_${meta.code}_${state.activeShoreId}_${state.viewMode}.svg`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function bindGlobalEvents() {
+      // 主分頁切換 + WCAG 鍵盤操作 (ArrowLeft / ArrowRight / Home / End) + Find-in-page beforematch
+      const tabs = Array.from(document.querySelectorAll('#main-tablist [role="tab"]'));
+      tabs.forEach((btn, idx) => {
+        btn.addEventListener("click", () => switchMainTab(btn.getAttribute("data-tab"), false));
+        btn.addEventListener("keydown", (e) => {
+          let nextIdx = null;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = tabs.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            switchMainTab(tabs[nextIdx].getAttribute("data-tab"), true);
+          }
+        });
+      });
+
+      ["simulator", "fasteners", "standards"].forEach((key) => {
+        const panel = document.getElementById(`tabpanel-${key}`);
+        if (panel) {
+          panel.addEventListener("beforematch", () => switchMainTab(key, false));
+        }
+      });
+
+      document.getElementById("btn-jump-fastener-tab")?.addEventListener("click", () => switchMainTab("fasteners", false));
+      document.getElementById("btn-back-to-sim")?.addEventListener("click", () => switchMainTab("simulator", false));
+      document.getElementById("btn-export-svg")?.addEventListener("click", exportCurrentSVG);
+
+      // 主題切換 (戰術暗色 vs 現場日光高對比)
+      document.getElementById("btn-theme-toggle")?.addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") || "dark";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      });
+
+      // 支撐關鍵字搜尋
+      document.getElementById("shore-search")?.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderShoreList();
+      });
+
+      // 分類篩選
+      document.querySelectorAll(".cat-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".cat-tab").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          state.categoryFilter = tab.getAttribute("data-cat");
+          renderShoreList();
+        });
+      });
+
+      // 2D / 3D 藍圖視角切換（修復舊版誤抓非視角按鈕之 Bug！）
+      document.querySelectorAll(".view-btn[data-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".view-btn[data-view]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.viewMode = btn.getAttribute("data-view");
+          updateSimulation();
+        });
+      });
+
+      // 重設預設值
+      document.getElementById("btn-reset-defaults")?.addEventListener("click", () => {
+        selectShore(state.activeShoreId);
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>

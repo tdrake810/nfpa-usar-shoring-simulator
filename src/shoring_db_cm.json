@@ -1,0 +1,663 @@
+{
+  "metadata": {
+    "title": "NFPA 2500 / NFPA 1006 / FEMA US&R / INSARAG 結構支撐公制工程資料庫",
+    "version": "6.0-VERIFIED-CM",
+    "verified_date": "2026-12-09",
+    "standards": [
+      "NFPA 2500 (2022 整合版，原 NFPA 1670 / 1858 / 1983) — Ch.6 建築倒塌搜救 / Ch.11 溝槽搜救組織能力標準",
+      "NFPA 1006 (獨立個人專業資格標準 JPRs) — Ch.6 建築倒塌救援員 / Ch.12 溝槽救援員",
+      "FEMA / USACE Urban Search & Rescue Shoring Operations Guide (SOG) & Structures Specialist FOG",
+      "DHS Science & Technology Directorate BIPS 08: Field Guide for Building Stabilization and Shoring Techniques",
+      "AWC NDS 木構造設計規範 & ASTM F1667 鐵釘規格 & UN INSARAG Vol. II Manual B"
+    ],
+    "wood_species": {
+      "df_syp": { "id": "df_syp", "name": "花旗松 / 南方松 (Douglas Fir-Larch / SYP)", "factor": 1.0, "note": "FEMA SOG 基準樹種 (100% 容許載重)" },
+      "hem_spf": { "id": "hem_spf", "name": "鐵杉 / 雲杉松冷杉 (Hem-Fir / SPF)", "factor": 0.85, "note": "FEMA SOG 規定折減 15% (× 0.85)" },
+      "cedar_soft": { "id": "cedar_soft", "name": "東部軟木 / 西部紅雪松 (Eastern Softwood / Cedar)", "factor": 0.75, "note": "FEMA SOG 規定折減 25% (× 0.75)" }
+    },
+    "units": {
+      "length": "cm",
+      "weight": "kg",
+      "angle": "deg"
+    }
+  },
+  "lumber_specs": {
+    "4x4": {
+      "id": "4x4",
+      "name": "4×4 角材 (10×10 cm)",
+      "nominal_cm": 10.0,
+      "actual_cm": 8.9,
+      "calc_depth_cm": 10.0,
+      "area_cm2": 100.0,
+      "max_post_load_kg": 3600,
+      "cribbing_4pt_load_kg": 10900,
+      "cribbing_9pt_load_kg": 24500,
+      "unit_weight_kg_per_m": 5.2,
+      "max_slenderness_ratio": 25
+    },
+    "6x6": {
+      "id": "6x6",
+      "name": "6×6 角材 (15×15 cm)",
+      "nominal_cm": 15.0,
+      "actual_cm": 14.0,
+      "calc_depth_cm": 15.0,
+      "area_cm2": 225.0,
+      "max_post_load_kg": 9000,
+      "cribbing_4pt_load_kg": 27200,
+      "cribbing_9pt_load_kg": 61200,
+      "unit_weight_kg_per_m": 12.0,
+      "max_slenderness_ratio": 25
+    },
+    "2x4": {
+      "id": "2x4",
+      "name": "2×4 板材 (5×10 cm)",
+      "thickness_cm": 5.0,
+      "width_cm": 10.0,
+      "end_nails_16d": 3,
+      "unit_weight_kg_per_m": 2.6
+    },
+    "2x6": {
+      "id": "2x6",
+      "name": "2×6 板材 (5×15 cm)",
+      "thickness_cm": 5.0,
+      "width_cm": 15.0,
+      "end_nails_16d": 5,
+      "unit_weight_kg_per_m": 3.9
+    },
+    "plywood_18mm": {
+      "id": "plywood_18mm",
+      "name": "結構夾板 (1.5~1.8 cm / 5/8\"~3/4\")",
+      "thickness_cm": 1.8,
+      "nail_type": "8d (Ø3.3×63.5 mm / 0.131\"×2.5\")"
+    }
+  },
+  "fastener_rules": {
+    "nails": {
+      "8d": {
+        "name": "8d 鐵釘 (2.5 in Common / Coated Cooler)",
+        "metric_size": "Ø3.33 × 63.5 mm (0.131\"×2.5\")",
+        "application": "FEMA SOG 指定專用於結構夾板 (Plywood Gussets 5/8\"~3/4\")，低衝擊且不劈裂立柱",
+        "shear_strength_kg": 63.5,
+        "shear_strength_lbs": 140
+      },
+      "16d_cooler": {
+        "name": "16d 塗層沉頭釘 (3.25 in Coated Cooler / Sinker)【FEMA SOG 首選】",
+        "metric_size": "Ø3.76 × 82.6 mm (0.148\"×3.25\")",
+        "application": "FEMA SOG 強烈推薦用於高密度阻擋塊 (Cleats)、2×4/2×6 斜撐與中點撐，顯著防劈裂",
+        "shear_strength_kg": 86.2,
+        "shear_strength_lbs": 190
+      },
+      "16d": {
+        "name": "16d 普通鐵釘 (3.5 in Common)",
+        "metric_size": "Ø4.11 × 88.9 mm (0.162\"×3.5\")",
+        "application": "傳統重型實木構件接合；全值埋深須達 49.3 mm (1.94\")，密集施釘於 2×4 時須留意劈裂",
+        "shear_strength_kg": 102.1,
+        "shear_strength_lbs": 225
+      },
+      "duplex_16d": {
+        "name": "16d / 8d 雙頭釘 (Duplex Nail, ASTM F1667)",
+        "metric_size": "16d 有效桿長 76.2 mm (3\") ｜ 8d 有效桿長 57.2 mm (2.25\")",
+        "application": "楔型木鎖固 (Keeper Nails) 與可調臨時擋塊；僅打至下頭貼面，嚴禁砸平上頭"
+      }
+    },
+    "gussets": {
+      "half": {
+        "name": "半夾板 (Half Gusset 6\"×12\")",
+        "dimensions_cm": "15 × 30 cm",
+        "nail_type": "8d",
+        "pattern": "4 + 4 釘 (兩側相交構件各 4 支 8d 釘)",
+        "total_nails": 8
+      },
+      "full": {
+        "name": "全夾板 (Full Gusset 12\"×12\")",
+        "dimensions_cm": "30 × 30 cm",
+        "nail_type": "8d",
+        "pattern": "8 + 5 = 13 釘 (滿邊 12\" 採 3-2-3 八釘交錯、另側採 5 釘五點梅花)",
+        "total_nails": 13
+      },
+      "double": {
+        "name": "雙夾板 (Double Gusset 12\"×24\")",
+        "dimensions_cm": "60 × 30 cm",
+        "nail_type": "8d",
+        "pattern": "14 + 5 + 5 = 24 釘 (頂樑雙排 14 釘、左柱 5 釘梅花、右柱 5 釘梅花)",
+        "total_nails": 24
+      },
+      "triangle_raker": {
+        "name": "Raker 三角/斜角全夾板 (12\"×12\")",
+        "dimensions_cm": "30 × 30 cm",
+        "nail_type": "8d",
+        "pattern": "8 + 5 = 13 釘 (3-2-3 交錯 8 釘 + 5 釘五點梅花)",
+        "total_nails": 13
+      }
+    },
+    "cleats": {
+      "description": "2×4 / 2×6 剪力阻擋塊 (Cleats)，依 FEMA SOG / DHS BIPS 08 優先使用 16d Coated Cooler 釘雙排或三排交錯排列；最小貫入與釘距 ≥ 1/2 釘長（AWC NDS 不預鑽邊距 ≥ 2.5D、受壓端距 ≥ 10D、順紋釘距 ≥ 15D）",
+      "sizes": {
+        "30": { "length_cm": 30, "imperial": "12 in", "nails_16d": 8, "use_case": "門窗局部止滑塊、垂直支撐局部防滑" },
+        "35": { "length_cm": 35, "imperial": "14 in", "nails_16d": 5, "use_case": "FEMA 水平對撐牆板承托墊塊 (Shelf Cleat, 5支 16d 釘)" },
+        "45": { "length_cm": 45, "imperial": "18 in", "nails_16d": 11, "use_case": "FEMA 18\" 立柱剪力擋塊 (11釘) / 水平對撐楔端角形鎖定墊塊 (每端 3 釘)" },
+        "60": { "length_cm": 60, "imperial": "24 in", "nails_16d": 14, "use_case": "FEMA 4×4 45° Raker 頂/底擋塊 (14釘)｜6×6 45° 頂部與 6×6 底部擋塊升級為 20 釘" },
+        "75": { "length_cm": 75, "imperial": "30 in", "nails_16d": 20, "use_case": "FEMA 4×4 60° Raker 頂部擋塊 (20釘)｜6×6 60° Raker 頂部重型主剪力擋塊為 29 釘 (三排交錯)" }
+      }
+    },
+    "tier_thresholds_cm": {
+      "tier_1_midbrace": 180,
+      "tier_2_midbrace": 330,
+      "box_max_height": 510,
+      "cribbing_max_height": 120,
+      "raker_max_spacing": 240,
+      "raker_midbrace_length": 330,
+      "raker_midbrace_height": 240
+    }
+  },
+  "shoring_types": [
+    {
+      "id": "v1_t_spot",
+      "code": "V-01",
+      "category": "vertical",
+      "name_zh": "T型臨時點支撐",
+      "name_en": "T-Spot Shore (Class 1 Initial Stabilization)",
+      "sub_tag": "NFPA 1006 初期緊急點支撐 / 單柱無底板",
+      "summary": "依 FEMA US&R SOG 規範，用於進入倒塌空間初期之快速臨時點支撐 (Class 1 Spot Shore)，保護搜救人員進行結構評估與架設正式支撐。",
+      "defaults": {
+        "height_cm": 240,
+        "lumber": "4x4",
+        "header_length_cm": 90,
+        "slope_deg": 0,
+        "use_wedges": false
+      },
+      "limits": {
+        "min_height_cm": 120,
+        "max_height_cm": 300,
+        "max_load_kg": 1800
+      },
+      "formula_notes": [
+        "支柱長度 L_post = H_total - D_lumber - 1.8 cm (若使用底部 30×30cm [12\"×12\"] 夾板墊片)",
+        "頂板長度標準為 90 cm (3 ft)，雙面釘合 30×30 cm (12\"×12\") 全夾板 (8d 釘 5+8=13釘)",
+        "FEMA SOG 限制：僅作為初期臨時穩定 (Spot Shoring)，不可單獨承受主結構長期重載"
+      ],
+      "sop_steps": [
+        "1. [NFPA 1006 JPR] 執行結構危害評估，於預定支撐點量測淨高 H_total。",
+        "2. 裁切 90 cm (3 ft) 頂板 (Header) 與對應長度之垂直支柱 (Post)。",
+        "3. 於安全區將頂板與支柱成 T 字型正交對齊，雙面釘合 30×30 cm (12\"×12\") 全夾板 (各 13 支 8d 釘)。",
+        "4. 底部置放 30×30 cm 夾板底座（或對向楔型木），立起 T 型支撐頂緊受損樓板並固定。"
+      ]
+    },
+    {
+      "id": "v2_single_post",
+      "code": "V-02",
+      "category": "vertical",
+      "name_zh": "單柱垂直支撐",
+      "name_en": "Single Post Vertical Shore",
+      "sub_tag": "FEMA 標準單柱 / 含頂底板與楔木",
+      "summary": "具備完整頂板 (Header 3 ft)、底板 (Sole Plate 3 ft) 與 5 cm (2 in) 對向楔型木之標準單柱垂直支撐，適用於局部樑下點載重補強。",
+      "defaults": {
+        "height_cm": 240,
+        "lumber": "4x4",
+        "header_length_cm": 90,
+        "slope_deg": 0,
+        "use_wedges": true
+      },
+      "limits": {
+        "min_height_cm": 120,
+        "max_height_cm": 330,
+        "max_load_kg": 3600
+      },
+      "formula_notes": [
+        "支柱長度 L_post = H_total - (2 × D_lumber) - 5 cm (預留 2 in / 5 cm 對向楔型木空間)",
+        "頂板與底板標準長度 = 90 cm (3 ft)，遵循 FEMA 雙漏斗載重傳遞原則 (Double-Funnel Principle)",
+        "細長比檢核：L_post / D_lumber ≤ 25 (FEMA SOG 規定 4×4 單柱最大承重 8,000 lbs ≈ 3,600 kg)"
+      ],
+      "sop_steps": [
+        "1. 測量支撐位置樓地板淨高 H_total，扣除 2 倍角材厚度與 5 cm (2 in) 楔木空間計算 L_post。",
+        "2. 裁切頂板 (90 cm)、底板 (90 cm) 與支柱，於頂板與支柱交接處雙面釘合 30×30 cm 全夾板 (8d 釘 5+8 排列)。",
+        "3. 鋪設底板，立起 T 型組件置於底板中央，底部塞入一組對向楔型木 (Wedges)。",
+        "4. 雙側同時敲擊楔型木迫緊樓板，釘上底部 15×30 cm (6\"×12\") 半夾板並以 16d 雙頭釘鎖固楔木 (Tack Wedges)。"
+      ]
+    },
+    {
+      "id": "v3_double_post",
+      "code": "V-03",
+      "category": "vertical",
+      "name_zh": "雙T型垂直支撐 (雙柱夾板支撐)",
+      "name_en": "Double-T Shore (FEMA Class 2 Spot Shore)",
+      "sub_tag": "FEMA Class 2 雙柱點支撐 / 60×30cm 雙夾板 (Double Gusset) 連結加固",
+      "summary": "符合 NFPA 1006 / FEMA SOG 之高穩定性雙柱點支撐 (Double-T Shore)，以兩根外距 60 cm (24\") 之支撐柱，透過頂部 60×30 cm 雙夾板 (5+5+14=24釘) 與中段 (H>180cm) 60×30 cm 連結夾板 (8+8=16釘) 橫跨鎖固成一體（無 K 型對角斜撐）。",
+      "defaults": {
+        "height_cm": 260,
+        "spacing_cm": 60,
+        "overhang_cm": 15,
+        "lumber": "4x4",
+        "slope_deg": 0,
+        "use_wedges": true
+      },
+      "limits": {
+        "min_height_cm": 150,
+        "max_height_cm": 360,
+        "max_load_kg": 7200
+      },
+      "formula_notes": [
+        "支柱長度 L_post = H_total - (2 × D_lumber) - 5 cm (2 in 楔型木空間)",
+        "雙柱外緣間距 S_outer = 60 cm (24 in)，與 60×30 cm (24\"×12\") 雙夾板寬度完全齊平；頂底板標準長 90 cm (3 ft，兩端各 15 cm [6 in] 懸突)",
+        "夾板連結加固規範：頂部釘設正反兩片 60×30 cm 雙夾板 (Double Gusset，每片頂板14釘+左柱5釘+右柱5釘 = 24支 8d釘)；當 H > 180 cm (6 ft) 時，於兩柱中段加釘 60×30 cm 中段連結夾板 (Mid-Brace Gusset，每片左柱8釘+右柱8釘 = 16支 8d釘)"
+      ],
+      "sop_steps": [
+        "1. 現場量測：於預定支撐點測量淨高 H_total，計算兩根垂直支柱長度 L_post = H_total - (2 × D_lumber) - 5 cm。",
+        "2. 裁切頂板與底板（FEMA 標準 90 cm [3 ft]，兩端各保留 15 cm [6 in] 懸突；兩根支柱外緣間距設為 60 cm [24 in]）。",
+        "3. 於安全區地面將頂板與兩根支柱對齊，正反雙面釘上 60×30 cm (24\"×12\") 頂部雙夾板（Double Gusset：每片頂板 14 釘雙排 + 左柱 5 釘梅花 + 右柱 5 釘梅花 = 24 支 8d 釘）。",
+        "4. 若總高 H_total > 180 cm (6 ft)，於兩根支柱中段橫跨釘設 60×30 cm 中段連結夾板（Mid-Brace Gusset：左柱 8 釘 + 右柱 8 釘 = 16 支 8d 釘）防止雙柱挫屈。",
+        "5. 立起 Double-T 組件置於底板上，於兩柱下方塞入 1:6 對向楔型木同步敲緊，並釘設底部 15×30 cm 半夾板 (4+4=8釘) 鎖固。"
+      ]
+    },
+    {
+      "id": "v4_laced_post",
+      "code": "V-04",
+      "category": "vertical",
+      "name_zh": "多柱框架箱型支撐",
+      "name_en": "Laced Post Shore (FEMA Class 3 K-Braced Tower)",
+      "sub_tag": "INSARAG/FEMA Class 3 四柱塔架 / 四面 K 型斜撐 / 上限 510 cm",
+      "summary": "FEMA US&R 與 INSARAG 重型搜救隊核心之 Class 3 三維立體塔架，由兩榀雙柱支撐以四面水平中板與四面 K 型對角斜撐 (K-Bracing) 結合，最高支撐高度達 510 cm (17 ft)。",
+      "defaults": {
+        "height_cm": 280,
+        "spacing_cm": 120,
+        "lumber": "4x4",
+        "brace_lumber": "2x6",
+        "brace_pattern": "k_brace",
+        "slope_deg": 0,
+        "use_wedges": true
+      },
+      "limits": {
+        "min_height_cm": 180,
+        "max_height_cm": 510,
+        "max_load_kg": 14500
+      },
+      "formula_notes": [
+        "4根支柱長度 L_post = H_total - (2 × D_lumber) - 5 cm",
+        "頂底板長度 L_plate = S_spacing + 60 cm (共 2 組頂板、2 組底板，兩端各 30 cm [12 in] 懸突)",
+        "FEMA 四面 K型斜撐規範：180~330 cm 設 1 層四面水平中板 + 上下反向交會之 K 型對角斜撐；330~510 cm 設 2 層四面中板 + Z/K 桁架斜撐；單根 K 型斜撐長度 L_diagonal ≤ 225 cm (7'-6\")"
+      ],
+      "sop_steps": [
+        "1. 於危險區外預組兩榀相同規格之「雙柱垂直支撐 (Double-T)」主框架（含頂板、雙面全夾板、水平中板與 K 型對角斜撐）。",
+        "2. 將兩榀框架平行立起（標準柱距 120~150 cm [4~5 ft]），底部置於兩條平行底板上。",
+        "3. 於另外兩個側面釘設 2×6 水平中板 (Horizontal Lacing) 與上下反向交會於中板端點之 K 型對角斜撐 (K-Bracing，單支 ≤ 225 cm，每端 5 支 16d 釘)，形成四面閉合 K 型桁架塔架。",
+        "4. 四根支柱底部同步對敲楔型木均勻受壓，必要時於頂板上方增設橫向分配樑 (Spreader Beams)。"
+      ]
+    },
+    {
+      "id": "v5_box_cribbing",
+      "code": "V-05",
+      "category": "vertical",
+      "name_zh": "井字型枕木堆疊支撐",
+      "name_en": "Box Cribbing (Interlocking Timber Tiers)",
+      "sub_tag": "FEMA 重型承載 / L = A × N × P",
+      "summary": "依 FEMA SOG 與 INSARAG 規範，利用 4×4 或 6×6 枕木每層 90° 交錯堆疊形成高穩定度支撐墩，適用於重型樓板及最大 15° 傾斜版面。",
+      "defaults": {
+        "height_cm": 90,
+        "crib_length_cm": 120,
+        "lumber": "4x4",
+        "members_per_layer": 2,
+        "slope_deg": 0
+      },
+      "limits": {
+        "min_height_cm": 30,
+        "max_height_cm": 120,
+        "max_slope_deg": 15,
+        "max_load_kg": 61200
+      },
+      "formula_notes": [
+        "FEMA 橫紋耐壓公式 L = A × N × P（4×4 枕木 2×2 四交點 = 24,000 lbs / 10,900 kg；3×3 九交點 = 54,000 lbs / 24,500 kg）",
+        "每邊懸突 (Overhang / Ears) ≥ 10 cm (4 in)，確保橫紋剪力完整發展並防止端部劈裂",
+        "單層堆疊限制與固定規格楔木調斜法：標準楔形木固定為 30×10×5 cm (1:6)，且同一正交夾層嚴禁超過兩個堆疊物 (1 根橫向枕木 + 1 塊標準楔木 = 2 個堆疊物，絕不可於橫向枕木上下同時夾 2 塊楔木)！故橫向枕木直接平貼不加楔，僅於縱向枕木層下方高側放入 1 塊標準楔木逐層增加斜率 (+3.2°/層)"
+      ],
+      "sop_steps": [
+        "1. 清理地面碎石，第一層平行擺放 2~3 支底層枕木以分散地坪壓力。",
+        "2. 每層旋轉 90° 交錯往上堆疊，嚴格遵守 FEMA「手不進入堆疊空間 (Hands out of the box)」與「同一層不超過 2 個堆疊物」安全守則。",
+        "3. 確認四個角落每邊懸突量 (Overhang) ≥ 10 cm (4 in)，使垂直交點正對齊以傳遞軸向壓力。",
+        "4. 面對斜樓板 (≤ 15°) 之支撐：橫向枕木 ([☒]) 必須直接平貼於下方縱向枕木上（不放楔木），僅於縱向枕木層下方高側交點放入 1 塊 30×10×5 cm 標準楔形木（使每一夾層嚴格維持 1 枕木 + 1 楔木 = 2 個堆疊物，絕不出現 2 楔木 + 1 枕木），逐層累加 +3.2° 並控制最末塊推入深度剛好抵到斜樓板。"
+      ]
+    },
+    {
+      "id": "v6_sloped_type1",
+      "code": "V-06",
+      "category": "vertical",
+      "name_zh": "斜樓板支撐 Type 1 (低角度摩擦型)",
+      "name_en": "Sloped Floor Shore - Type 1 (Low-Slope Friction ≤15°)",
+      "sub_tag": "FEMA 緩斜樓板 5°~15° / 雙柱漸變高",
+      "summary": "針對傾角 5°~15° 之緩斜受損樓板，透過不同長度之長短柱與楔型木微調，搭配斜向頂板貼合斜樓板。",
+      "defaults": {
+        "height_short_cm": 200,
+        "spacing_cm": 120,
+        "slope_deg": 10,
+        "lumber": "4x4",
+        "brace_lumber": "2x6"
+      },
+      "limits": {
+        "min_height_cm": 120,
+        "max_height_cm": 330,
+        "min_slope_deg": 5,
+        "max_slope_deg": 15,
+        "max_load_kg": 6000
+      },
+      "formula_notes": [
+        "高差 ΔH = S_spacing × tan(θ)；長柱高度 H_tall = H_short + ΔH",
+        "頂底板長度 L_plate = S_spacing / cos(θ) + 60 cm（兩端懸突 ≥ 30 cm [12 in]）",
+        "傾角 ≤ 15° 時可仰賴摩擦與止滑阻擋塊固定，超過 15° 應依 FEMA SOG 改用 Type 2 或 Type 3"
+      ],
+      "sop_steps": [
+        "1. 量測斜樓板傾角 θ（確認 ≤ 15°）以及短柱點與長柱點之實際高度。",
+        "2. 分別裁切長柱與短柱，柱頂裁切對應斜角 θ 以完全貼合頂板。",
+        "3. 組裝頂底板、對角斜撐、30×30 cm 全夾板與止滑阻擋塊 (Cleats)。",
+        "4. 就位後於柱底打入對向楔型木，並以 16d 釘鎖固防滑。"
+      ]
+    },
+    {
+      "id": "v7_sloped_type2",
+      "code": "V-07",
+      "category": "vertical",
+      "name_zh": "斜樓板支撐 Type 2 (傾斜柱式／連結構件)",
+      "name_en": "Sloped Floor Shore - Type 2 (Perpendicular Posts / Connected Slab)",
+      "sub_tag": "FEMA 5°~45° 鉸接斜樓板 / 柱正交於斜板 / 無楔木",
+      "summary": "依 FEMA SOG 用於仍與主結構相連之傾斜混凝土版 (Hinging Slab)：支柱與斜樓板呈 90° 正交，頂邊懸突 30 cm (12\")、底邊長柱側保留 ≥ 75 cm (30\")，嚴禁使用楔型木。",
+      "defaults": {
+        "height_short_cm": 180,
+        "spacing_cm": 120,
+        "slope_deg": 25,
+        "lumber": "4x4",
+        "brace_lumber": "2x6"
+      },
+      "limits": {
+        "min_height_cm": 120,
+        "max_height_cm": 360,
+        "min_slope_deg": 5,
+        "max_slope_deg": 45,
+        "max_load_kg": 5500
+      },
+      "formula_notes": [
+        "頂板長度 L_header = S_spacing + 60 cm (頂邊兩端各保留 12 in / 30 cm 懸突)",
+        "底板長度 L_sole = S_spacing / cos(θ) + 30 cm (短柱側 12\") + 75 cm (長柱側保留 ≥ 30 in / 75 cm)",
+        "FEMA 安全強制規定：無楔型木 (No Wedges)！柱底以 60 cm (24\") 阻擋塊 (14支 16d 釘) 與全夾板直接鎖固於底板上"
+      ],
+      "sop_steps": [
+        "1. 測量斜樓板傾角 θ (5°~45°) 及預計架設位置垂直於斜板的距離。",
+        "2. 裁切頂板 (S + 60 cm) 與加長底板（長柱側外露 ≥ 75 cm [30 in]，短柱側 ≥ 30 cm [12 in]）。",
+        "3. 支柱與頂板呈 90° 正交組裝（釘合全夾板），柱底依斜角 θ 裁切斜口以平貼水平底板。",
+        "4. 嚴禁使用楔型木！底部以 60 cm (24 in) 阻擋塊 (14支 16d 釘) 與全夾板直接鎖固於底板上，並將底板錨固於地面。"
+      ]
+    },
+    {
+      "id": "v8_sloped_type3",
+      "code": "V-08",
+      "category": "vertical",
+      "name_zh": "斜樓板支撐 Type 3 (垂直柱式／斷裂滑移版)",
+      "name_en": "Sloped Floor Shore - Type 3 (Plumb Posts / Unconnected Slab)",
+      "sub_tag": "FEMA 5°~45° 未連結易滑移斜版 / 柱垂直於地面",
+      "summary": "依 FEMA SOG 用於已與主結構脫離且具滑移風險之斜樓板：支柱保持鉛垂 (Plumb)，頂板短邊懸突 ≥ 30 cm (12\")、長邊懸突 ≥ 75 cm (30\")，底邊兩端各保留 30 cm。",
+      "defaults": {
+        "height_short_cm": 180,
+        "spacing_cm": 120,
+        "slope_deg": 25,
+        "lumber": "4x4",
+        "brace_lumber": "2x6"
+      },
+      "limits": {
+        "min_height_cm": 120,
+        "max_height_cm": 360,
+        "min_slope_deg": 5,
+        "max_slope_deg": 45,
+        "max_load_kg": 6000
+      },
+      "formula_notes": [
+        "頂板長度 L_header = S_spacing / cos(θ) + 30 cm (短邊 ≥ 12\") + 75 cm (長邊 ≥ 30\" 供安裝頂部阻擋塊)",
+        "底板長度 L_sole = S_spacing + 60 cm (底邊兩端各保留 12 in / 30 cm)",
+        "柱長扣除頂底板垂直投影與底部 5 cm (2 in) 對向楔型木空間，頂板長柱側須釘設 60 cm (24\") 止滑阻擋塊"
+      ],
+      "sop_steps": [
+        "1. 測量斜樓板傾角 θ (5°~45°) 與水平柱距 S_spacing (標準 120 cm [4 ft])。",
+        "2. 裁切頂板：短柱側懸突 ≥ 30 cm (12 in)、長柱側懸突 ≥ 75 cm (30 in)；底板兩端各保留 30 cm。",
+        "3. 長短支柱頂端裁切 θ 斜角貼合頂板，並於頂板下緣釘設 60 cm (24 in) 阻擋塊 (14支 16d 釘) 與全夾板抵抗下滑剪力。",
+        "4. 雙柱保持鉛垂立於水平底板上，底部打入對向楔型木並釘設對角斜撐。"
+      ]
+    },
+    {
+      "id": "v9_window_door",
+      "code": "V-09",
+      "category": "vertical",
+      "class_tier": "Class 2",
+      "name_zh": "門窗開口垂直支撐",
+      "name_en": "Window / Door Opening Shore (BIP / Prefabricated)",
+      "sub_tag": "NFPA 1006 / FEMA Class 2 開口補強｜4×4 額定 2,000 lbs (907 kg)｜6×6 額定 6,000 lbs (2,722 kg)",
+      "summary": "依 FEMA SOG / DHS BIPS 08 用於受損門窗或破口支撐；頂樑屬受彎構件且採楔木側向迫緊，額定設計載重為 4×4 = 907 kg (2,000 lbs)、6×6 = 2,722 kg (6,000 lbs)，絕不可誤以雙柱軸壓估算。",
+      "defaults": {
+        "height_cm": 210,
+        "width_cm": 100,
+        "lumber": "4x4",
+        "species": "df_syp",
+        "use_wedges": true
+      },
+      "limits": {
+        "min_height_cm": 90,
+        "max_height_cm": 270,
+        "min_width_cm": 60,
+        "max_width_cm": 305,
+        "max_load_kg": 907
+      },
+      "formula_notes": [
+        "FEMA SOG / DHS BIPS 08 額定載重：4×4 上限寬 305 cm (10 ft) 額定 2,000 lbs (907 kg)；6×6 上限寬 488 cm (16 ft) 額定 6,000 lbs (2,722 kg)",
+        "現場構築式 (BIP)：頂樑/底檻 L_beam = W_opening - 5 cm；預製式 (Prefabricated) 總高與總寬均較淨開口縮減 3.8 cm (1.5 in) 以便安全區預組後快速置入",
+        "節點固定：優先於四角釘設 15×30 cm (6\"×12\") 半結合板 (4+4=8支 8d 釘) 降低危險區敲擊震動，搭配 4 組對向楔木與雙頭釘鎖固"
+      ],
+      "sop_steps": [
+        "1. 測量門窗開口最窄淨寬 W_opening 與最低淨高 H_opening（高危區優先於安全區採 Prefab 預製式：長寬各減 3.8 cm / 1.5\"）。",
+        "2. 裁切頂樑 (Header) 與底檻 (Sill)，於一端塞入成對對向楔型木水平撐緊於開口上下緣（嚴禁過度敲擊震落過樑）。",
+        "3. 裁切左右兩根立柱 (Posts)，立於底檻上並以對向楔型木頂緊頂樑，四角釘設 15×30 cm 半結合板 (4+4=8支 8d 釘) 或 30×30 cm 全結合板。",
+        "4. 於內側加釘 2×4 限位阻擋塊並以 8d/16d 雙頭釘鎖固所有楔木；非通行開口另於雙面加設 2×4 交叉斜撐 (每端 5 支 16d 釘)。"
+      ]
+    },
+    {
+      "id": "l1_solid_sole_raker",
+      "code": "L-01",
+      "category": "lateral",
+      "class_tier": "Class 3",
+      "name_zh": "實心底板斜撐",
+      "name_en": "Solid Sole Raker Shore (Full-Triangle Class 3)",
+      "sub_tag": "FEMA 首選全三角斜撐｜4×4 2,500 lbs (1,134 kg) / 6×6 3,600 lbs (1,633 kg)｜14/20/29 釘動態分級",
+      "summary": "FEMA US&R SOG 首選之 Class 3 全三角形牆面斜撐（必須至少 2 組並聯成系統）。依斷面與 45°/60° 角度動態匹配 14 / 20 / 29 支 16d 塗層釘擋塊與牆／地錨定規定。",
+      "defaults": {
+        "insertion_height_cm": 240,
+        "angle_deg": 45,
+        "shore_count": 2,
+        "shore_spacing_cm": 200,
+        "lumber": "4x4",
+        "brace_lumber": "2x6",
+        "species": "df_syp"
+      },
+      "limits": {
+        "min_height_cm": 120,
+        "max_height_cm": 450,
+        "max_spacing_cm": 244,
+        "max_load_kg": 1633
+      },
+      "formula_notes": [
+        "FEMA SOG 單組水平抗推容量：4×4 = 2,500 lbs (1,134 kg)；6×6 = 3,600 lbs (1,633 kg)；斜撐角嚴禁超過 60° (F_V = F_H·tanθ)",
+        "斜撐切割公式：L_raker = H_insertion / sin(θ) + Return Cut 補償 (45°:+7cm / 60°:+9cm)；FEMA 英制速算 45°=H(ft)×17\"、60°=H(ft)×14\"",
+        "動態擋塊釘數 (優先 16d Coated Cooler)：4×4@45° 頂底各 24\"(14釘)；4×4@60° 頂 30\"(20釘)/底 24\"(14釘)；6×6@45° 頂底各 24\"(20釘)；6×6@60° 頂 30\"(29釘)/底 24\"(20釘)",
+        "強制系統與錨定：成組間距 ≤ 244 cm (8 ft)；混凝土牆板 1/2\" 錨栓 45°≥2支、60°≥3支；地錨鋼樁土壤 ≥4支、鋪面 ≥2支；4×4 長 >335cm (11ft) 或 6×6 >488cm (16ft) 強制中點撐"
+      ],
+      "sop_steps": [
+        "1. 確認牆面插入點高度 H_insertion（對準樓板/擱柵下 0~60 cm）與角度 θ（優先 45°，腹地受限用 60°，嚴禁超過 60°）。",
+        "2. 裁切斜撐桿（含 45°+7cm / 60°+9cm Return Cut 平肩回切口），確保木對木滿面承壓。",
+        "3. 依 4×4/6×6 × 45°/60° 規範釘設頂部與底部 2×4/2×6 擋塊（14 / 20 / 29 支 16d 塗層釘交錯排列）與雙面 30×30 cm 全結合板（8+5=13 支 8d 釘）。",
+        "4. 安裝牆板錨栓（45° ≥ 2 支 / 60° ≥ 3 支 1/2\" 錨栓）抵抗垂直上頂力，並於底板後方釘設止推錨座（每側 7 支 16d 釘）與地錨鋼樁（土壤 ≥ 4 支 / 鋪面 ≥ 2 支）。",
+        "5. 以 2 組以上成列架設（間距 ≤ 244 cm [8 ft]），以 2×6 水平連繫板與 X 型交叉斜撐（交叉點 3 釘、端點 5 釘）結合成 Class 3 三維系統。"
+      ]
+    },
+    {
+      "id": "l2_split_sole_raker",
+      "code": "L-02",
+      "category": "lateral",
+      "name_zh": "分離式底板斜撐",
+      "name_en": "Split Sole Raker Shore",
+      "sub_tag": "FEMA 不平整地面適用 / 底槽錨固 +30 cm (1 ft)",
+      "summary": "依 FEMA SOG 針對地面有碎石、高低落差或混合鋪面（如土壤與柏油交界），取消連續長底板，改以獨立底部錨固槽/底墊與水平撐桿。",
+      "defaults": {
+        "insertion_height_cm": 240,
+        "angle_deg": 45,
+        "shore_count": 2,
+        "shore_spacing_cm": 200,
+        "lumber": "4x4",
+        "brace_lumber": "2x6"
+      },
+      "limits": {
+        "min_height_cm": 120,
+        "max_height_cm": 420,
+        "max_spacing_cm": 240,
+        "max_load_kg": 4000
+      },
+      "formula_notes": [
+        "斜撐總長 L_raker = H_insertion / sin(θ) + 切角補償 (45°:+7cm / 60°:+9cm) + 30 cm (1 ft 底槽錨固長度)",
+        "底部獨立底板/底槽長度 ≥ 90 cm (3 ft)，搭配 4×4 或 2×6 水平頂撐桿 (Bottom Strut) 防止牆板底部內移",
+        "當 L_raker > 330 cm (11 ft) 或 H > 240 cm (8 ft) 時，強制加設中段分層連桿 (Mid-point Brace)"
+      ],
+      "sop_steps": [
+        "1. 測量牆面插入點高度 H_insertion，計算斜撐長度時額外加計 30 cm (1 ft) 底槽錨固長度。",
+        "2. 固定垂直牆板 (Wall Plate) 並於插入點上方釘設 75 cm (30\") 主剪力阻擋塊 (17 支 16d 梅花釘)。",
+        "3. 於地面預定落點挖掘 30 cm (1 ft) V型底槽或固定分離式底墊板 (Split Sole Plate) 並打樁錨固。",
+        "4. 架設 Raker 斜撐頂緊牆板與底槽，安裝底部水平撐桿 (Bottom Strut)、楔型木、60 cm (24\") 阻擋塊與全夾板。"
+      ]
+    },
+    {
+      "id": "l3_flying_raker",
+      "code": "L-03",
+      "category": "lateral",
+      "class_tier": "Class 1",
+      "name_zh": "飛躍式斜撐 (臨時懸空斜撐)",
+      "name_en": "Flying Raker Shore (Class 1 Temporary Spot Raker)",
+      "sub_tag": "FEMA Class 1 臨時快速穩定｜額定僅 1,000 lbs (454 kg)｜須儘速升級 Class 3",
+      "summary": "依 FEMA US&R SOG 歸類為 Class 1 臨時點狀斜撐，當牆角堆積重度瓦礫時提供初期快速防護（額定水平抗力僅 454 kg / 1,000 lbs），嚴禁長期替代正式 Class 3 斜撐。",
+      "defaults": {
+        "insertion_height_cm": 240,
+        "angle_deg": 45,
+        "shore_count": 2,
+        "shore_spacing_cm": 200,
+        "lumber": "4x4",
+        "brace_lumber": "2x6",
+        "species": "df_syp"
+      },
+      "limits": {
+        "min_height_cm": 120,
+        "max_height_cm": 360,
+        "max_spacing_cm": 244,
+        "max_load_kg": 454
+      },
+      "formula_notes": [
+        "斜撐總長 L_raker = H_insertion / sin(θ) + 切角補償 (45°:+7cm / 60°:+9cm) + 30 cm (1 ft 底槽錨固長度)",
+        "懸空短牆板 (Flying Wall Plate)：底端懸空距地約 60~120 cm 不接觸地面，避開牆角崩塌瓦礫區，不必冒險進入落石區清運瓦礫",
+        "懸空牆板底端以雙面 2×6 斜拉底撐桿 (Kick-Brace，每端 5 支 16d 釘) 斜向往下拉住主斜撐中下段，防止懸空牆板外翻"
+      ],
+      "sop_steps": [
+        "1. 量測牆面支撐高度 H_insertion，裁切斜撐（含 +7/+9 cm 切角補償與 +30 cm [1 ft] 底槽錨固裕度）與懸空短牆板。",
+        "2. 於安全區地面預組：將懸空短牆板、主斜撐頂部節點（75 cm 阻擋塊 17 釘 + 30×30 cm 三角全夾板 13 釘）及斜拉底撐桿釘合成完整三角剛體。",
+        "3. 整體抬升就位，使短牆板懸空貼合於危牆上半部（完全避開牆角底部瓦礫堆，牆板底端不落地）。",
+        "4. 將斜撐底端埋入地面 30 cm 錨固底槽或頂緊 60 cm 阻擋塊 (14 釘) 與重型鋼製地錨樁 (Steel Pickets)。"
+      ]
+    },
+    {
+      "id": "l4_double_raker",
+      "code": "L-04",
+      "category": "lateral",
+      "name_zh": "雙層複合斜撐系統",
+      "name_en": "Double / Tiered Raker System (Heavy Wall Stabilization)",
+      "sub_tag": "INSARAG/FEMA 高牆雙斜撐 / 內外雙軌支撐",
+      "summary": "針對高度超過 240~480 cm 之雙層危牆或重型磚石外牆，以同組牆板與底板配置內外兩道不同高度之平行斜撐。",
+      "defaults": {
+        "insertion_height_cm": 330,
+        "angle_deg": 60,
+        "shore_count": 2,
+        "shore_spacing_cm": 200,
+        "lumber": "6x6",
+        "brace_lumber": "2x6"
+      },
+      "limits": {
+        "min_height_cm": 240,
+        "max_height_cm": 480,
+        "max_spacing_cm": 240,
+        "max_load_kg": 9000
+      },
+      "formula_notes": [
+        "外斜撐 (Outer Raker): L_outer = H_upper / sin(θ) + 補償 (45°:+7cm / 60°:+9cm)",
+        "內斜撐 (Inner Raker): H_lower = 0.55 × H_upper，L_inner = H_lower / sin(θ) + 補償",
+        "強制配置中段垂直/水平連桿與組間 X 型側向交叉斜撐（間距 ≤ 240 cm [8 ft]）"
+      ],
+      "sop_steps": [
+        "1. 規劃上下兩個牆面插入點高度 H_upper（如二樓版位置）與 H_lower（如一樓牆中段）。",
+        "2. 依公式分別計算外斜撐與內斜撐長度（加計 45°:+7cm 或 60°:+9cm Return Cut 切角補償）。",
+        "3. 於加長牆板與底板上分別釘設兩組 75 cm (30\") 與 60 cm (24\") 阻擋塊（16d 梅花釘 17 釘與 14 釘）。",
+        "4. 安裝內外雙斜撐、中段貫穿連桿與全夾板，並將兩組雙層 Raker（間距 ≤ 240 cm）以水平橫樑與 X 斜撐鎖成整體。"
+      ]
+    },
+    {
+      "id": "l5_horizontal_shore",
+      "code": "L-05",
+      "category": "lateral",
+      "name_zh": "水平對撐系統",
+      "name_en": "Horizontal Shore (Wall-to-Wall Strut System)",
+      "sub_tag": "FEMA 窄巷/平行雙牆對撐 / 多層橫樑",
+      "summary": "依 FEMA SOG 用於狹窄巷道、走廊或電梯井等兩側平行牆面之間，利用多層水平頂撐橫樑 (Struts) 互相抵消兩牆內傾壓力。",
+      "defaults": {
+        "span_width_cm": 240,
+        "wall_height_cm": 300,
+        "strut_layers": 2,
+        "lumber": "4x4",
+        "brace_lumber": "2x6"
+      },
+      "limits": {
+        "min_span_cm": 100,
+        "max_span_cm": 360,
+        "max_load_kg": 7200
+      },
+      "formula_notes": [
+        "水平橫樑長度 L_strut = W_span - (2 × D_lumber) - 5 cm (預留單側 2 in 對向楔型木 5 cm)",
+        "每根水平橫樑下方須釘設 45 cm (18\") 承托阻擋塊 (Cleats, 11支 16d 釘)，上方釘設防上浮小木塊",
+        "細長比檢核：L_strut / D_lumber ≤ 25（跨距 > 250 cm [8 ft] 時應採用 6×6 角材或加設對角隅撐）"
+      ],
+      "sop_steps": [
+        "1. 測量兩平行牆面之淨跨距 W_span，扣除兩側牆板厚度與 5 cm 楔木空間計算水平橫樑長度 L_strut。",
+        "2. 於兩側牆板預定高度下方先釘妥 45 cm (18 in) 承托阻擋塊 (11 支 16d 釘)。",
+        "3. 將兩側牆板立起貼牆，把水平橫樑架設於兩側承托阻擋塊上（由上而下或由安全側往內施工）。",
+        "4. 於橫樑一端打入對向楔型木頂緊，釘上 30×30 cm (12\"×12\") 全夾板與垂直吊掛防落板 (Hanger Boards)。"
+      ]
+    },
+    {
+      "id": "l6_trench_horizontal",
+      "code": "L-06",
+      "category": "lateral",
+      "name_zh": "狹窄通道/溝槽重型水平頂撐",
+      "name_en": "NFPA 1006 Trench / Heavy Corridor Horizontal Shore",
+      "sub_tag": "NFPA 1006 地下通道/溝槽護壁 / 強背樑與吊掛板",
+      "summary": "符合 NFPA 1006 / 2500 溝槽與地下狹窄通道救援規範之密集水平支撐，結合背襯護壁夾板 (Sheeting)、強背樑 (Strongbacks) 與防掉落吊掛板。",
+      "defaults": {
+        "span_width_cm": 180,
+        "wall_height_cm": 240,
+        "strut_layers": 3,
+        "lumber": "6x6",
+        "brace_lumber": "2x4"
+      },
+      "limits": {
+        "min_span_cm": 90,
+        "max_span_cm": 300,
+        "max_load_kg": 13500
+      },
+      "formula_notes": [
+        "水平頂撐桿 L_strut = W_span - (2 × D_lumber) - 3.6 cm (雙側 3/4\" 夾板) - 5 cm (楔型木空間)",
+        "垂直吊掛板 (Hanger Boards 2×4) 貫穿各層水平橫樑（每端 3 支 16d 釘），防止任一橫樑受震脫落",
+        "NFPA 1006 溝槽/窄巷規範：各層橫樑垂直間距 ≤ 120 cm (4 ft)，最底層距地面 ≤ 60 cm (2 ft)"
+      ],
+      "sop_steps": [
+        "1. 於兩側受損牆面或土體鋪設 1.8 cm (3/4 in) 結構護壁夾板與 6×6 垂直強背樑 (Strongbacks)。",
+        "2. 依垂直間距 ≤ 120 cm (4 ft) 配置多層水平橫樑 (Struts)，每層下方釘設 45 cm (18 in) 阻擋塊 (11 支 16d 釘)。",
+        "3. 打入對向楔型木迫緊後，於兩側垂直方向釘設 2×4 吊掛連板 (Hanger Boards，每交點 3 支 16d 釘)。",
+        "4. 裝設內側水平縱向防傾連桿與對角斜撐，確保搜救通道淨空與結構整體剛性。"
+      ]
+    }
+  ]
+}
