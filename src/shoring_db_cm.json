@@ -320,34 +320,36 @@
       "id": "v6_sloped_type1",
       "code": "V-06",
       "category": "vertical",
-      "name_zh": "斜樓板支撐 Type 1 (低角度摩擦型)",
-      "name_en": "Sloped Floor Shore - Type 1 (Low-Slope Friction ≤15°)",
-      "sub_tag": "FEMA 緩斜樓板 5°~15° / 雙柱漸變高",
-      "summary": "針對傾角 5°~15° 之緩斜受損樓板，透過不同長度之長短柱與楔型木微調，搭配斜向頂板貼合斜樓板。",
+      "class_tier": "Class 3",
+      "name_zh": "斜樓板支撐 Type 1 (正交土壤承壓型)",
+      "name_en": "Sloped Floor Shore - Type 1 (Perpendicular / Earth Bearing)",
+      "sub_tag": "FEMA 5°~45° 鉸接斜板｜柱垂直於斜板 (90°)｜無連續底板、嵌入土壤槽",
+      "summary": "依 FEMA SOG / DHS BIPS 08 定義之 Type 1：支柱與斜樓板呈 90° 正交，無連續水平底板（No Sole Plate），底端直接嵌入泥土開挖之垂直承壓溝槽；都市水泥硬鋪面請改用 Type 2 或 Type 3。",
       "defaults": {
-        "height_short_cm": 200,
+        "height_short_cm": 180,
         "spacing_cm": 120,
-        "slope_deg": 10,
+        "slope_deg": 20,
         "lumber": "4x4",
-        "brace_lumber": "2x6"
+        "brace_lumber": "2x6",
+        "species": "df_syp"
       },
       "limits": {
         "min_height_cm": 120,
-        "max_height_cm": 330,
+        "max_height_cm": 360,
         "min_slope_deg": 5,
-        "max_slope_deg": 15,
-        "max_load_kg": 6000
+        "max_slope_deg": 45,
+        "max_load_kg": 5500
       },
       "formula_notes": [
-        "高差 ΔH = S_spacing × tan(θ)；長柱高度 H_tall = H_short + ΔH",
-        "頂底板長度 L_plate = S_spacing / cos(θ) + 60 cm（兩端懸突 ≥ 30 cm [12 in]）",
-        "傾角 ≤ 15° 時可仰賴摩擦與止滑阻擋塊固定，超過 15° 應依 FEMA SOG 改用 Type 2 或 Type 3"
+        "支柱與斜樓板呈 90° 正交（Perpendicular to Slope），頂板 L_header = S_spacing + 60 cm (兩端各懸突 30 cm / 12\")",
+        "無連續水平底板（No Sole Plate）：底端直接嵌入泥土地面開挖之垂直承壓溝槽（Earth/Soil Bearing，必要時墊 45×45 cm 土壤墊板），嚴禁使用楔型木",
+        "FEMA / DHS 實務提示：都市混凝土／柏油硬鋪面無法開挖承壓槽且土壤穩定性較差，現代都市搜救多直接採用 Type 2（硬鋪面加長底板）或 Type 3（鉛垂柱）"
       ],
       "sop_steps": [
-        "1. 量測斜樓板傾角 θ（確認 ≤ 15°）以及短柱點與長柱點之實際高度。",
-        "2. 分別裁切長柱與短柱，柱頂裁切對應斜角 θ 以完全貼合頂板。",
-        "3. 組裝頂底板、對角斜撐、30×30 cm 全夾板與止滑阻擋塊 (Cleats)。",
-        "4. 就位後於柱底打入對向楔型木，並以 16d 釘鎖固防滑。"
+        "1. 確認斜樓板傾角 θ (5°~45°) 仍與主結構相連（Hinging Slab），且下方地面為可開挖承壓溝槽之泥土／軟土。",
+        "2. 裁切頂板 (S + 60 cm)，支柱與頂板呈 90° 正交組裝並釘設雙面 30×30 cm 全結合板與 2×6 對角斜撐。",
+        "3. 於泥土地面垂直於支柱軸線開挖承壓溝槽（必要時墊獨立土壤承壓墊板），無連續底板亦不使用楔木。",
+        "4. 若現場為混凝土或柏油硬鋪面，依 FEMA SOG 強制改用 Type 2 (V-07) 或 Type 3 (V-08)。"
       ]
     },
     {

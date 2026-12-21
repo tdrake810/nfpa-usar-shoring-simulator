@@ -1220,35 +1220,42 @@
           `[Type 3 含楔木] 短柱 L_short = ${L_post_short} cm；長柱 L_tall = ${L_post_tall} cm (已扣除 5 cm 楔型木與斜頂板投影)`
         );
       } else {
-        // Type 1 (低角度 ≤ 15°)
-        L_header = round1(S / Math.cos(thetaRad) + 60);
-        L_sole = round1(S + 60);
+        // Type 1 (Perpendicular Type 1 — 柱垂直於斜板 90°，無連續底板，嵌入土壤承壓溝槽，無楔型木)
+        L_header = round1(S + 60);
+        L_sole = 0; // 無連續底板
+        L_post_short = round1(H_short - D);
+        L_post_tall = round1(L_post_short + S * Math.tan(thetaRad));
         H_tall = round1(H_short + S * Math.tan(thetaRad));
-        L_post_short = round1(H_short - 2 * D - W_wedge);
-        L_post_tall = round1(H_tall - 2 * D - W_wedge);
 
         formulasUsed.push(
-          `[Type 1 低角度] 頂板長度 L_header = S / cos(${thetaDeg}°) + 60 cm = ${L_header} cm；底板 L_sole = ${L_sole} cm`,
-          `短柱 L_short = ${L_post_short} cm；長柱 L_tall = ${L_post_tall} cm (含 5 cm 對向楔型木)`
+          `[Type 1 正交土壤承壓] 頂板 L_header = S (${S} cm) + 60 cm (兩端各懸突 30 cm / 12\") = ${L_header} cm`,
+          `[Type 1 無連續底板] 支柱與斜板呈 90° 正交：短柱 L_short = ${L_post_short} cm；長柱 L_tall = ${L_post_tall} cm（底端直接嵌入泥土垂直承壓槽，無 Sole Plate 與楔木）`,
+          `[FEMA 實務提醒] Type 1 僅限泥土／軟土地面；都市水泥硬鋪面請改用 Type 2 (V-07) 或 Type 3 (V-08)`
         );
       }
 
-      if (isType1 && thetaDeg > 15) {
+      if (isType1) {
         warnings.push({
-          level: "danger",
-          text: `斜樓板傾角 (${thetaDeg}°) 超過 Type 1 摩擦調整型上限 (15°)！請切換至 Type 2 (傾斜柱) 或 Type 3 (垂直柱)。`
+          level: "warning",
+          text: `FEMA Type 1 限制：本構型「無連續底板」，僅適用於可開挖垂直承壓溝槽之泥土地面；若現場為混凝土／柏油硬鋪面，請切換至「Type 2 (V-07)」或「Type 3 (V-08)」！`
         });
       }
       if (thetaDeg < 5 || thetaDeg > 45) {
         warnings.push({
           level: "danger",
-          text: `斜樓板角度 (${thetaDeg}°) 超出 5°~45° 規範作業範圍！`
+          text: `斜樓板角度 (${thetaDeg}°) 超出 5°~45° 規範作業範圍（> 45° 須改依 Raker 外牆斜撐原則設計）！`
         });
       }
       if (isType2) {
         warnings.push({
           level: "info",
-          text: `Type 2 (傾斜柱) 關鍵安全規定：底邊長柱側已自動保留 ≥ 75 cm，且「嚴禁使用楔型木」，柱底須以 60 cm 阻擋塊 (14釘) 與全夾板鎖死！`
+          text: `Type 2 (傾斜柱 / 鉸接斜板) 規定：支柱正交斜板、底邊長柱側保留 ≥ 75 cm (30") 設 60 cm 擋塊與錨定，且「嚴禁使用楔型木」；實務須成對雙排 (Pair) 構築成 Class 3 系統！`
+        });
+      }
+      if (isType3) {
+        warnings.push({
+          level: "info",
+          text: `Type 3 (鉛垂柱 / 斷裂易滑移斜板) 規定：支柱鉛垂地面、頂板長柱側保留 ≥ 75 cm (30") 設擋塊與膨脹錨栓固定於斜板底面，實務須成對雙排 (Pair) 構築成 Class 3 系統！`
         });
       }
 
@@ -1264,20 +1271,43 @@
       );
 
       const L_diagonal = round1(Math.sqrt(Math.pow(S + 20, 2) + Math.pow((L_post_short + L_post_tall) / 2, 2)));
-      const L_horiz_brace = round1((isType2 ? S / Math.cos(thetaRad) : S) + 2 * D + 15);
+      const L_horiz_brace = round1((isType2 || isType1 ? S / Math.cos(thetaRad) : S) + 2 * D + 15);
 
       cutList.push(
-        { part: "斜樓板頂板 (Header)", material: mainLumber.label, material_key: params.lumber, length_cm: L_header, qty: 1, cut_angle: "90° 平切", note: isType3 ? "短邊懸突30cm / 長邊懸突75cm" : "兩端各懸突 30 cm" },
-        { part: "水平底板 (Sole Plate)", material: mainLumber.label, material_key: params.lumber, length_cm: L_sole, qty: 1, cut_angle: "90° 平切", note: isType2 ? "短邊30cm / 長柱側保留≥75cm" : "兩端各保留 30 cm" },
-        { part: "短側支柱 (Short Post)", material: mainLumber.label, material_key: params.lumber, length_cm: L_post_short, qty: 1, cut_angle: isType2 ? `柱底切 ${thetaDeg}°` : `柱頂切 ${thetaDeg}°`, note: isType2 ? "垂直於斜樓板 (無楔木)" : "鉛垂立柱 (含5cm楔木)" },
-        { part: "長側支柱 (Tall Post)", material: mainLumber.label, material_key: params.lumber, length_cm: L_post_tall, qty: 1, cut_angle: isType2 ? `柱底切 ${thetaDeg}°` : `柱頂切 ${thetaDeg}°`, note: isType2 ? "垂直於斜樓板 (無楔木)" : "鉛垂立柱 (含5cm楔木)" },
-        { part: "止滑阻擋塊 (Cleats 5×10cm)", material: LUMBER_TABLE["2x4"].label, material_key: "2x4", length_cm: cleatLen, qty: 2, cut_angle: "90° 平切", note: isType2 ? "柱底長短側防滑鎖固 (各14釘)" : "頂板下緣抵抗斜向剪力 (各14釘)" },
+        { part: "斜樓板頂板 (Header)", material: mainLumber.label, material_key: params.lumber, length_cm: L_header, qty: 1, cut_angle: "90° 平切", note: isType3 ? "短邊懸突30cm / 長邊懸突75cm (頂板錨定)" : "兩端各懸突 30 cm (12\")" }
+      );
+      if (isType1) {
+        cutList.push({
+          part: "獨立土壤承壓墊板 (Earth Bearing Pads)",
+          material: "1.8cm 結構夾板 / 枕木墊片",
+          material_key: "plywood",
+          width_cm: 45,
+          length_cm: 45,
+          qty: 2,
+          cut_angle: "45×45 cm",
+          note: "嵌入泥土垂直承壓槽底部（Type 1 無連續水平底板）"
+        });
+      } else {
+        cutList.push({
+          part: "水平底板 (Sole Plate)",
+          material: mainLumber.label,
+          material_key: params.lumber,
+          length_cm: L_sole,
+          qty: 1,
+          cut_angle: "90° 平切",
+          note: isType2 ? "短邊30cm / 長柱側保留≥75cm (30\")" : "兩端各保留 30 cm (12\")"
+        });
+      }
+      cutList.push(
+        { part: "短側支柱 (Short Post)", material: mainLumber.label, material_key: params.lumber, length_cm: L_post_short, qty: 1, cut_angle: isType1 ? "柱底平切入土槽" : isType2 ? `柱底切 ${thetaDeg}°` : `柱頂切 ${thetaDeg}°`, note: isType1 ? "垂直於斜板 (嵌入土槽/無楔木)" : isType2 ? "垂直於斜樓板 (無楔木)" : "鉛垂立柱 (含5cm楔木)" },
+        { part: "長側支柱 (Tall Post)", material: mainLumber.label, material_key: params.lumber, length_cm: L_post_tall, qty: 1, cut_angle: isType1 ? "柱底平切入土槽" : isType2 ? `柱底切 ${thetaDeg}°` : `柱頂切 ${thetaDeg}°`, note: isType1 ? "垂直於斜板 (嵌入土槽/無楔木)" : isType2 ? "垂直於斜樓板 (無楔木)" : "鉛垂立柱 (含5cm楔木)" },
+        { part: "止滑阻擋塊 (Cleats 5×10cm)", material: LUMBER_TABLE["2x4"].label, material_key: "2x4", length_cm: cleatLen, qty: 2, cut_angle: "90° 平切", note: isType1 ? "頂板兩側定位強化 (各14釘)" : isType2 ? "柱底長短側防滑鎖固 (各14釘)" : "頂板下緣抵抗斜向剪力 (各14釘)" },
         { part: "對角斜撐 (Diagonal Braces)", material: braceLumber.label, material_key: params.brace_lumber, length_cm: L_diagonal, qty: 2, cut_angle: "依對角修齊", note: `正反雙面斜撐 (每端 ${braceLumber.end_nails_16d} 釘)` },
         { part: "長柱水平連板 (Horizontal Mid-Braces)", material: braceLumber.label, material_key: params.brace_lumber, length_cm: L_horiz_brace, qty: 2, cut_angle: "90° 平切", note: `由短柱連至長柱中段防挫屈 (正反雙面，每端 ${braceLumber.end_nails_16d} 釘)` },
-        { part: "全夾板 (Full Gussets)", material: "1.8cm 結構夾板", material_key: "plywood", width_cm: 30, length_cm: 30, qty: 8, cut_angle: "30×30 cm", note: "頂底節點雙面全夾板鎖固 (5+8=13釘/片)" }
+        { part: "全夾板 (Full Gussets)", material: "1.8cm 結構夾板", material_key: "plywood", width_cm: 30, length_cm: 30, qty: isType1 ? 4 : 8, cut_angle: "30×30 cm", note: isType1 ? "頂部節點雙面全夾板鎖固 (8+5=13釘/片)" : "頂底節點雙面全夾板鎖固 (8+5=13釘/片)" }
       );
 
-      if (!isType2) {
+      if (isType3) {
         cutList.push({
           part: "對向楔型木 (Wedges)",
           material: wedgeMatLabel,
@@ -1285,7 +1315,7 @@
           length_cm: 30,
           qty: 4,
           cut_angle: "斜率 1:6",
-          note: "兩柱底部各 1 組 (Type 2 禁用)"
+          note: "兩柱底部各 1 組 (Type 1 / Type 2 不用楔木)"
         });
         fasteners.push({
           component: "柱底對向楔型木鎖固釘 (Keeper Nails)",
@@ -1298,15 +1328,16 @@
         });
       }
 
+      const slopedGussetQty = isType1 ? 4 : 8;
       fasteners.push(
         {
-          component: "頂底節點全夾板 (30×30 cm × 8片)",
+          component: `${isType1 ? "頂部節點" : "頂底節點"}全夾板 (30×30 cm × ${slopedGussetQty}片)`,
           nail_type: "8d",
-          nail_spec: "8d (Ø3.3×63.5 mm)",
-          pattern: "5+8 = 13 釘/片 (板側5釘梅花 + 柱側8釘雙排)",
-          qty_sets: 8,
+          nail_spec: "8d (Ø3.33×63.5 mm)",
+          pattern: "8+5 = 13 釘/片 (滿邊 3-2-3 八釘 + 柱側 5 釘梅花)",
+          qty_sets: slopedGussetQty,
           nails_per_set: 13,
-          total_nails: 104
+          total_nails: slopedGussetQty * 13
         },
         {
           component: `止滑阻擋塊 (2×4 長 ${cleatLen} cm × 2支)`,
@@ -1342,7 +1373,7 @@
         L_horiz_brace: L_horiz_brace,
         D_lumber: D,
         brace_end_nails: braceLumber.end_nails_16d,
-        use_wedges: !isType2
+        use_wedges: isType3
       };
     }
 

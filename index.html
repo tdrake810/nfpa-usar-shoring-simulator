@@ -1840,14 +1840,14 @@
           ]
         },
         {
-          id: "v6_sloped_type1", code: "V-06", category: "vertical", class_tier: "Class 2",
-          name_zh: "斜樓板支撐 Type 1 (低角評估)", name_en: "Sloped Floor Type 1 (≤15°)", sub_tag: "緩斜 ≤15°｜FEMA 不建議於重型 RC 倒塌單獨使用",
-          summary: "針對 5°~15° 緩斜樓板之摩擦調整參考構型；FEMA SOG 提醒重型混凝土斜板應優先採用 Type 2 或 Type 3。",
-          defaults: { height_short_cm: 200, spacing_cm: 120, slope_deg: 10, lumber: "4x4", brace_lumber: "2x6", species: "df_syp" },
+          id: "v6_sloped_type1", code: "V-06", category: "vertical", class_tier: "Class 3",
+          name_zh: "斜樓板支撐 Type 1 (正交土壤承壓型)", name_en: "Sloped Floor Type 1 (Perpendicular / Earth)", sub_tag: "5°~45° 鉸接斜板｜柱正交於斜板｜無連續底板・入土槽",
+          summary: "依 FEMA SOG / DHS BIPS 08：支柱垂直 (90°) 於斜樓板，無連續水平底板，底端嵌入泥土垂直承壓槽；都市硬鋪面請改用 Type 2 或 Type 3。",
+          defaults: { height_short_cm: 180, spacing_cm: 120, slope_deg: 20, lumber: "4x4", brace_lumber: "2x6", species: "df_syp" },
           sop_steps: [
-            "1. 確認斜樓板傾角 ≤ 15° 並評估非重型滑移風險（重載請直上 Type 2/3）。",
-            "2. 依高差裁切長短柱並於柱頂切 θ 斜角，組裝斜撐、全結合板與 60 cm 止滑擋塊 (14 支 16d 釘)。",
-            "3. 底部對敲楔木並以雙頭釘鎖固。"
+            "1. 確認斜樓板傾角 θ (5°~45°) 仍與主結構相連（Hinging），且地面為可開挖承壓槽之泥土／軟土。",
+            "2. 裁切頂板 (S+60cm)，支柱與頂板 90° 正交組裝並釘設雙面全結合板與 2×6 對角斜撐。",
+            "3. 底端嵌入垂直於支柱之土壤承壓槽（無連續底板亦無楔木）；都市水泥鋪面請改用 Type 2 / Type 3。"
           ]
         },
         {

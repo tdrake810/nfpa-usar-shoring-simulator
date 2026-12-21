@@ -541,8 +541,10 @@
       const thetaRad = (g.slope_deg * Math.PI) / 180;
       const S = g.S_spacing;
       const D = g.D_lumber;
+      const isType1 = g.type === "v6_sloped_type1";
       const isType2 = g.type === "v7_sloped_type2";
       const isType3 = g.type === "v8_sloped_type3";
+      const isPerp = isType1 || isType2;
       const scale = clamp(185 / Math.max(g.L_sole || 220, g.H_tall + 40), 0.52, 0.78);
       const oy3d = oy + 18;
 
@@ -550,19 +552,19 @@
       let xShortTop, yShortTop, xShortBot, yShortBot;
       let xTallTop, yTallTop, xTallBot, yTallBot;
 
-      if (isType2) {
-        // Type 2: 支柱垂直於斜樓板
+      if (isPerp) {
+        // Type 1 (正交土壤) & Type 2 (正交底板): 支柱垂直於斜樓板
         xShortTop = -S * 0.55;
-        yShortTop = D + g.L_post_short * Math.cos(thetaRad);
+        yShortTop = (isType1 ? 0 : D) + g.L_post_short * Math.cos(thetaRad);
         xShortBot = xShortTop + g.L_post_short * Math.sin(thetaRad);
-        yShortBot = D;
+        yShortBot = isType1 ? 0 : D;
 
         xTallTop = xShortTop + S * Math.cos(thetaRad);
         yTallTop = yShortTop + S * Math.sin(thetaRad);
         xTallBot = xTallTop + g.L_post_tall * Math.sin(thetaRad);
-        yTallBot = D;
+        yTallBot = isType1 ? 0 : D;
       } else {
-        // Type 1 & Type 3: 支柱鉛垂於水平底板
+        // Type 3: 支柱鉛垂於水平底板
         xShortBot = -S / 2;
         yShortBot = D + 5;
         xShortTop = -S / 2;
@@ -574,9 +576,15 @@
         yTallTop = yTallBot + g.L_post_tall;
       }
 
-      const soleLeft = xShortBot - 30;
-      const soleRight = xTallBot + (isType2 ? 75 : 30);
-      svg += drawIsoBox(soleLeft, 0, -D / 2, soleRight - soleLeft, D, D, ox, oy3d, scale);
+      if (isType1) {
+        // Type 1 無連續底板，繪製獨立土壤承壓墊
+        svg += drawIsoBox(xShortBot - 15, -4, -15, 30, 6, 30, ox, oy3d, scale, "#94a3b8", "#64748b", "#475569");
+        svg += drawIsoBox(xTallBot - 15, -4, -15, 30, 6, 30, ox, oy3d, scale, "#94a3b8", "#64748b", "#475569");
+      } else {
+        const soleLeft = xShortBot - 30;
+        const soleRight = xTallBot + (isType2 ? 75 : 30);
+        svg += drawIsoBox(soleLeft, 0, -D / 2, soleRight - soleLeft, D, D, ox, oy3d, scale);
+      }
 
       const pShortBot = isoPoint(xShortBot, yShortBot, 0, ox, oy3d, scale);
       const pShortTop = isoPoint(xShortTop, yShortTop, 0, ox, oy3d, scale);
@@ -616,7 +624,7 @@
       const s4 = isoPoint(xShortTop - ux * (extL + 15), yShortTop - uy * (extL + 15) + D + 6, 35, ox, oy3d, scale);
       svg += `<polygon points="${s1.x},${s1.y} ${s2.x},${s2.y} ${s3.x},${s3.y} ${s4.x},${s4.y}" fill="rgba(148,163,184,0.28)" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,3"/>`;
 
-      svg += `<text x="410" y="96" fill="#38bdf8" font-size="12.5" font-weight="700" text-anchor="middle">3D 斜樓板支撐 (傾角 θ = ${g.slope_deg}°｜${isType2 ? "Type 2 柱垂直於斜板 (無楔木)" : "柱鉛垂於地面 (含楔木)"}｜短柱 ${g.L_post_short} / 長柱 ${g.L_post_tall} cm)</text>`;
+      svg += `<text x="410" y="96" fill="#38bdf8" font-size="12.2" font-weight="700" text-anchor="middle">3D 斜樓板支撐 (傾角 θ = ${g.slope_deg}°｜${isType1 ? "Type 1 正交斜板・無底板入土槽" : isType2 ? "Type 2 柱正交斜板 (無楔木)" : "Type 3 柱鉛垂於地面 (含楔木)"}｜短柱 ${g.L_post_short} / 長柱 ${g.L_post_tall} cm)</text>`;
     } else if (g.type === "v4_laced_post") {
       // 3D 四柱箱型支撐 — 依據等角投影景深 (Painter's Algorithm 由遠至近) 完整繪製四個立面之水平中板、K 型對角斜撐與斜樓板傾角 slope_deg 連動！
       const scale = 0.56;
@@ -1394,8 +1402,10 @@
       const botY = 432;
       const thetaDeg = g.slope_deg;
       const thetaRad = (thetaDeg * Math.PI) / 180;
+      const isType1 = g.type === "v6_sloped_type1";
       const isType2 = g.type === "v7_sloped_type2";
       const isType3 = g.type === "v8_sloped_type3";
+      const isPerp = isType1 || isType2;
 
       // 以真實 cm 座標計算未縮放幾何，再等比例映射至畫布 (絕不單獨裁切 Y 軸導致角度失真！)
       const S_cm = g.S_spacing;
@@ -1405,8 +1415,8 @@
       let cm_sTopX, cm_sTopY, cm_sBotX, cm_sBotY;
       let cm_tTopX, cm_tTopY, cm_tBotX, cm_tBotY;
 
-      if (isType2) {
-        // Type 2 (傾斜柱式)：支柱與斜樓板頂板呈 90° 正交！
+      if (isPerp) {
+        // Type 1 (正交土壤) & Type 2 (正交底板)：支柱與斜樓板頂板呈 90° 正交！
         cm_sTopX = 0;
         cm_sTopY = Lshort_cm * Math.cos(thetaRad);
         cm_sBotX = Lshort_cm * Math.sin(thetaRad);
@@ -1417,7 +1427,7 @@
         cm_tBotX = cm_tTopX + Ltall_cm * Math.sin(thetaRad);
         cm_tBotY = 0;
       } else {
-        // Type 1 & Type 3 (垂直柱式)：支柱與水平底板呈 90° 鉛垂！
+        // Type 3 (垂直柱式)：支柱與水平底板呈 90° 鉛垂！
         cm_sBotX = 0;
         cm_sBotY = 0;
         cm_sTopX = 0;
@@ -1445,8 +1455,8 @@
       const originX = 400 - ((minCmX + maxCmX) / 2) * scale;
       const plateH = g.D_lumber === 15 ? 18 : 14;
       const postW = g.D_lumber === 15 ? 20 : 15;
-      const wedgeH = isType2 ? 0 : 9;
-      const soleTopY = botY - plateH;
+      const wedgeH = isType3 ? 9 : 0;
+      const soleTopY = isType1 ? botY : botY - plateH;
 
       function toScreen(cmX, cmY) {
         return {
@@ -1463,9 +1473,16 @@
       const soleLeftX = originX + (cm_sBotX - soleExtLeftCm) * scale;
       const soleRightX = originX + (cm_tBotX + soleExtRightCm) * scale;
 
-      // 1. 地面地坪與水平底板 (Sole Plate)
-      svg += `<rect x="${soleLeftX - 24}" y="${botY}" width="${soleRightX - soleLeftX + 48}" height="20" fill="url(#concrete-hatch)" stroke="#64748b"/>`;
-      svg += `<rect x="${soleLeftX}" y="${soleTopY}" width="${soleRightX - soleLeftX}" height="${plateH}" fill="url(#wood-main)" stroke="#fde047" stroke-width="1.5"/>`;
+      // 1. 地面地坪與水平底板 (Type 1 無連續底板，改繪土壤承壓槽)
+      if (isType1) {
+        svg += `<rect x="${soleLeftX - 24}" y="${botY}" width="${soleRightX - soleLeftX + 48}" height="22" fill="rgba(120,53,15,0.28)" stroke="#92400e" stroke-dasharray="6,4"/>`;
+        svg += `<rect x="${pSBot.x - 18}" y="${botY - 4}" width="36" height="12" rx="2" fill="#475569" stroke="#cbd5e1" stroke-width="1.2"/>`;
+        svg += `<rect x="${pTBot.x - 18}" y="${botY - 4}" width="36" height="12" rx="2" fill="#475569" stroke="#cbd5e1" stroke-width="1.2"/>`;
+        svg += `<text x="${pTBot.x + 26}" y="${botY + 14}" fill="#fbbf24" font-size="10" font-weight="700">← 泥土開挖垂直承壓槽 (無連續底板)</text>`;
+      } else {
+        svg += `<rect x="${soleLeftX - 24}" y="${botY}" width="${soleRightX - soleLeftX + 48}" height="20" fill="url(#concrete-hatch)" stroke="#64748b"/>`;
+        svg += `<rect x="${soleLeftX}" y="${soleTopY}" width="${soleRightX - soleLeftX}" height="${plateH}" fill="url(#wood-main)" stroke="#fde047" stroke-width="1.5"/>`;
+      }
 
       // 2. 短柱與長柱本體
       svg += `<line x1="${pSTop.x}" y1="${pSTop.y}" x2="${pSBot.x}" y2="${pSBot.y}" stroke="#fde047" stroke-width="${postW + 2}" stroke-linecap="butt"/>`;
@@ -1522,19 +1539,21 @@
         ? draw5NailQuincunx(diagX1, diagY1, 3.5, 2.5, 1.3, true) + draw5NailQuincunx(diagX2, diagY2, 3.5, 2.5, 1.3, true)
         : draw3NailTriangle(diagX1, diagY1, 3, 2.5, 1.3) + draw3NailTriangle(diagX2, diagY2, 3, 2.5, 1.3);
 
-      // 5. 60cm 止滑阻擋塊 (14支 16d 梅花釘)、對向楔型木與旋轉對齊之 30×30cm 全夾板 (5+8=13釘)
-      if (isType2) {
+      // 5. 60cm 止滑阻擋塊 (14支 16d 梅花釘)、對向楔型木與旋轉對齊之 30×30cm 全夾板 (8+5=13釘)
+      if (isType1) {
+        svg += `<text x="${pTBot.x + 24}" y="${botY - 8}" fill="#94a3b8" font-size="10" font-weight="700">Type 1 無楔木・直接嵌入土壤槽</text>`;
+      } else if (isType2) {
         // Type 2 (傾斜柱)：柱底無楔木，於底板上表面長短柱右側(下坡側)釘設 60cm 止滑阻擋塊 (14釘)
         svg += drawCleatWithStaggeredNails(pSBot.x + postW / 2 + 2, soleTopY - 10, 40, 10, 14, false, 1.3);
         svg += drawCleatWithStaggeredNails(pTBot.x + postW / 2 + 2, soleTopY - 10, 40, 10, 14, false, 1.3);
         svg += `<text x="${pTBot.x + postW / 2 + 46}" y="${soleTopY - 3}" fill="#fca5a5" font-size="10" font-weight="700">← 60cm 止滑塊(14釘) + 留≥75cm</text>`;
       } else {
-        // Type 1 & Type 3 (垂直柱)：柱底有 1:6 對向楔型木，頂板下緣上坡側釘設 60cm 止滑阻擋塊 (14釘，隨頂板旋轉 -thetaDeg)
+        // Type 3 (垂直柱)：柱底有 1:6 對向楔型木，頂板下緣上坡側釘設 60cm 止滑阻擋塊 (14釘，隨頂板旋轉 -thetaDeg)
         svg += drawOpposingWedges2D(pSBot.x - 16, soleTopY - wedgeH, 32, wedgeH);
         svg += drawOpposingWedges2D(pTBot.x - 16, soleTopY - wedgeH, 32, wedgeH);
         svg += `<g transform="translate(${pSTop.x}, ${pSTop.y}) rotate(${-thetaDeg})">${drawCleatWithStaggeredNails(postW / 2 + 2, 0, 36, 9, 14, false, 1.3)}</g>`;
         svg += `<g transform="translate(${pTTop.x}, ${pTTop.y}) rotate(${-thetaDeg})">${drawCleatWithStaggeredNails(postW / 2 + 2, 0, 36, 9, 14, false, 1.3)}</g>`;
-        svg += `<text x="${pTTop.x + 28}" y="${pTTop.y + 18}" fill="#fca5a5" font-size="10" font-weight="700">← 頂板下緣 60cm 阻擋塊(14釘)</text>`;
+        svg += `<text x="${pTTop.x + 28}" y="${pTTop.y + 18}" fill="#fca5a5" font-size="10" font-weight="700">← 頂板長側≥75cm 錨定與 60cm 擋塊(14釘)</text>`;
       }
 
       // 頂部全夾板 (隨斜頂板角度 -thetaDeg 旋轉對齊！)
@@ -1547,24 +1566,28 @@
         </g>`;
       });
 
-      // 底部夾板 (對齊水平底板)
-      [pSBot, pTBot].forEach(function (pt) {
-        svg += `<g transform="translate(${pt.x}, ${soleTopY})">
-          <rect x="-18" y="-16" width="36" height="28" rx="2" fill="url(#gusset-grad)" stroke="#bae6fd" stroke-width="1.1"/>
-          <line x1="-18" y1="0" x2="18" y2="0" stroke="rgba(255,255,255,0.45)" stroke-dasharray="2,2"/>
-          ${drawStaggered2ColNails(0, -13, -3, 4, 4, 1.3, false)}
-          ${draw5NailQuincunx(0, 6, 9, 2.5, 1.3, false)}
-        </g>`;
-      });
+      // 底部夾板 (Type 1 無連續底板故省略)
+      if (!isType1) {
+        [pSBot, pTBot].forEach(function (pt) {
+          svg += `<g transform="translate(${pt.x}, ${soleTopY})">
+            <rect x="-18" y="-16" width="36" height="28" rx="2" fill="url(#gusset-grad)" stroke="#bae6fd" stroke-width="1.1"/>
+            <line x1="-18" y1="0" x2="18" y2="0" stroke="rgba(255,255,255,0.45)" stroke-dasharray="2,2"/>
+            ${drawStaggered2ColNails(0, -13, -3, 4, 4, 1.3, false)}
+            ${draw5NailQuincunx(0, 6, 9, 2.5, 1.3, false)}
+          </g>`;
+        });
+      }
 
       // 標示水平基準虛線與真實斜角 θ 弧線標註
       svg += `<line x1="${hBotL.x}" y1="${hBotL.y}" x2="${hBotL.x + 95}" y2="${hBotL.y}" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="4,3"/>`;
       svg += `<text x="${hBotL.x + 62}" y="${hBotL.y - 6}" fill="#fbbf24" font-size="11.5" font-weight="800">θ = ${thetaDeg}°</text>`;
 
-      svg += drawDimLine(soleLeftX, botY + 34, soleRightX, botY + 34, `底板 L_sole = ${g.L_sole} cm (${isType2 ? "長柱側保留 ≥75cm / 嚴禁楔木" : "兩端保留 30cm + 對向楔木"})`, "#fbbf24");
+      if (!isType1) {
+        svg += drawDimLine(soleLeftX, botY + 34, soleRightX, botY + 34, `底板 L_sole = ${g.L_sole} cm (${isType2 ? "長柱側保留 ≥75cm / 嚴禁楔木" : "兩端保留 30cm + 對向楔木"})`, "#fbbf24");
+      }
       svg += drawDimLine(Math.min(soleLeftX, hBotL.x) - 32, pSTop.y, Math.min(soleLeftX, hBotL.x) - 32, botY, `短柱 ${g.L_post_short} cm`, "#38bdf8");
       svg += drawDimLine(Math.max(soleRightX, hBotR.x) + 32, pTTop.y, Math.max(soleRightX, hBotR.x) + 32, botY, `長柱 ${g.L_post_tall} cm`, "#38bdf8");
-      svg += `<text x="410" y="92" fill="#fbbf24" font-size="12" font-weight="700" text-anchor="middle">斜樓板真實傾角 θ = ${thetaDeg}° ｜ ${isType2 ? "Type 2 柱與斜頂板呈 90° 正交 (無楔木)" : isType3 ? "Type 3 柱與水平底板呈 90° 鉛垂 (頂邊長側≥75cm)" : "Type 1 低角度調整型 (≤15°)"} ｜ 頂板 ${g.L_header} cm</text>`;
+      svg += `<text x="410" y="92" fill="#fbbf24" font-size="12" font-weight="700" text-anchor="middle">斜樓板傾角 θ = ${thetaDeg}° ｜ ${isType1 ? "Type 1 柱正交斜板・無底板入土槽 (僅限泥地)" : isType2 ? "Type 2 柱正交斜板・Hinging 鉸接 (無楔木)" : "Type 3 柱鉛垂地面・Unconnected (頂邊長側≥75cm)"} ｜ 頂板 ${g.L_header} cm</text>`;
     }
 
     // =========================================================================
