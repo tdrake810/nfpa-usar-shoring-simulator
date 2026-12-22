@@ -1286,7 +1286,7 @@
           <span class="subtab-pill">3-2-3 / 29釘</span>
         </button>
         <button type="button" role="tab" id="tab-btn-standards" class="main-subtab-btn" aria-selected="false" tabindex="-1" data-tab="standards">
-          <span>📋 NFPA 規範與載重表</span>
+          <span>📋 規範・載重・教學辭典</span>
           <span class="subtab-pill">2500 / 1006</span>
         </button>
       </div>
@@ -1769,6 +1769,75 @@
           <div class="sop-step"><span class="audit-badge">動態升級</span> <b>Raker 14 / 20 / 29 釘動態擋塊與錨定</b>：取代舊版固定 17 釘，改依 4×4/6×6 與 45°/60° 精確計算 14 / 20 / 29 支 16d Coated Cooler 釘、7-Nail 止推錨座、牆板錨栓與地錨鋼樁。</div>
           <div class="sop-step"><span class="audit-badge">新增功能</span> <b>FEMA SOG 階梯高度載重 + 樹種折減</b>：導入 Douglas Fir / SYP (100%)、Hem-Fir / SPF (-15%)、Cedar / 軟木 (-25%) 即時連動折減。</div>
           <div class="sop-step"><span class="audit-badge">程式修補</span> 修復藍圖頁「🔨 釘法圖鑑」按鈕清空 2D/3D 視角 Bug、補齊 `V-02` 斜板阻擋塊 8 釘、`L-06` 雙側護壁夾板、`6×6` 楔木材質文字、雙頭釘鎖楔統計與 3–4 組並聯 Raker 釘數精算。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 教學專用：Class 1/2/3、Type 1/2/3 與 USAR 支撐專有名詞辭典 -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>📖 USAR 支撐教學專有名詞與分級辭典 (Class 1/2/3・Type 1/2/3・核心術語)</h2>
+      </div>
+      <div class="cards-grid" style="padding:1rem;">
+        <div class="spec-card" style="background:var(--bg-card);">
+          <h3><span>1. 支撐系統穩定分級：Class 1 / 2 / 3</span><span class="subtab-pill">FEMA 漸進風險降低</span></h3>
+          <ul>
+            <li><b>Class 1（1D 單維度點支撐）</b>：如 <code>T-Spot Shore</code>、<code>Flying Raker</code>。僅提供單一方向支撐，缺乏側向穩定，<b>只供初期快速臨時防護</b>，必須儘速升級。</li>
+            <li><b>Class 2（2D 平面多柱／框體支撐）</b>：如 <code>Double-T</code>、<code>2-Post Vertical</code>、<code>Window/Door</code>。在單一平面內具備完整抗剪斜撐，但仍須與鄰組拉結才能抗出平面傾倒。</li>
+            <li><b>Class 3（3D 立體空間支撐）</b>：如 <code>Laced Post 塔架</code>、<code>成對 Sloped Floor</code>、<code>成組 Solid/Split Sole Raker</code>。正交兩方向皆具斜撐與錨定，抗餘震能力最高，可建立 <b>Safe Haven（安全避難區）</b>。</li>
+          </ul>
+        </div>
+
+        <div class="spec-card" style="background:var(--bg-card);">
+          <h3><span>2. 斜樓板支撐分型：Type 1 / 2 / 3</span><span class="subtab-pill">Sloped Floor (≤45°)</span></h3>
+          <ul>
+            <li><b>Type 1（正交土壤承壓型）</b>：支柱<b>垂直於斜板 (90°)</b>，<b>無連續底板、無楔木</b>，底端直接嵌入泥土地面垂直承壓槽；僅限土壤地面（都市硬鋪面不適用）。</li>
+            <li><b>Type 2（正交硬鋪面型 — 鉸接斜板 Hinging）</b>：用於<b>仍與主結構相連</b>之斜板。支柱<b>垂直於斜板 (90°)</b>、有水平底板（<b>嚴禁楔木</b>），底板長柱側保留 <b>≥75 cm (30")</b> 設擋塊與錨定。</li>
+            <li><b>Type 3（鉛垂摩擦型 — 斷裂滑移 Unconnected）</b>：用於<b>已與結構斷裂</b>、易下滑斜板。支柱<b>保持鉛垂 (Plumb)</b>、底部配楔木，<b>頂板長柱側保留 ≥75 cm</b> 設擋塊與膨脹錨栓鎖固斜板。</li>
+          </ul>
+        </div>
+
+        <div class="spec-card" style="background:var(--bg-card);">
+          <h3><span>3. 核心木構件英文專有名詞</span><span class="subtab-pill">構件辨識</span></h3>
+          <ul>
+            <li><b>Header（頂樑／頂板）</b>：緊貼上方樓板或過樑之水平橫木，負責收集載重傳給立柱。</li>
+            <li><b>Sole Plate（底板）</b>：鋪設於地面或樓板之水平基座，將立柱集中力均勻擴散至地坪。</li>
+            <li><b>Post / Strut（立柱 / 水平撐桿）</b>：軸向受壓構件；垂直受壓稱 Post，水平對撐兩牆稱 Strut。</li>
+            <li><b>Wall Plate / Strongback / Wale（牆板／背強材／圍檁）</b>：貼牆垂直分載之 Wall Plate / Strongback，以及溝槽救援中沿土壁水平貫穿之 Wale。</li>
+            <li><b>Raker（斜撐桿）</b>：斜向頂推危牆（45° 首選 / 60° 上限）之受壓斜桿；依底板分為 Solid Sole、Split Sole 與 Flying Raker。</li>
+          </ul>
+        </div>
+
+        <div class="spec-card" style="background:var(--bg-card);">
+          <h3><span>4. 接點與緊固件專有名詞</span><span class="subtab-pill">木工接頭</span></h3>
+          <ul>
+            <li><b>Gusset Plate（結合板）</b>：5/8" 或 3/4" 結構合板，以 <b>8d 釘</b>固定（Half 6"×12" = 8 釘、Full 12"×12" = 13 釘、Double 12"×24" = 24 釘）。</li>
+            <li><b>Cleat（阻擋塊／擋木）</b>：2×4 或 2×6 短木塊，以 <b>16d 塗層釘</b>雙排/三排交錯釘設（11 / 14 / 20 / 29 釘），承受強大剪力防滑移。</li>
+            <li><b>Opposing / Married Wedges（對向楔型木）</b>：兩片 1:6 斜度木楔正反相對同步敲入預壓，使兩面保持平行滿面接觸。</li>
+            <li><b>Return Cut（平肩回切口）</b>：Raker 斜撐兩端切角後再切出 1.5" (3.8 cm) 平肩，確保「木對木直接承壓」。</li>
+            <li><b>Scab / Splice（夾木／接續板）</b>：跨越對接縫兩側之補強短木，延長構件或防位移（Raker 接續雙面共 32 支 16d 釘）。</li>
+          </ul>
+        </div>
+
+        <div class="spec-card" style="background:var(--bg-card);">
+          <h3><span>5. 工程力學與安全預警術語</span><span class="subtab-pill">為什麼這樣設計？</span></h3>
+          <ul>
+            <li><b>Slenderness Ratio（細長比 L/D ≤ 25）</b>：有效無支撐長 ÷ 木材實際淨寬。超過 25 易發生無預警的「突發性挫屈（Sudden Buckling）」。</li>
+            <li><b>Midpoint Brace（中點支撐）</b>：4×4 逾 8 ft、6×6 逾 12 ft（或 Raker 4×4 逾 11 ft）時加設於中點，將有效挫屈長度砍半。</li>
+            <li><b>Fuse / Wedge Cupping（保險絲／楔木壓陷預警）</b>：刻意讓楔木與橫紋接觸面在超載時先緩慢壓扁、發出劈啪聲響，爭取人員撤離時間。</li>
+            <li><b>2% / 10% 側向力規則</b>：一般垂直支撐斜撐須能承受垂直載重的 2% 側向力；餘震／動態環境須達 10%。</li>
+            <li><b>L = A × N × P（枕木承載公式）</b>：單交點接觸面積 (A) × 交點數 (N) × 橫紋容許壓應力 (P)，即 4×4 四交點 = 10,900 kg。</li>
+          </ul>
+        </div>
+
+        <div class="spec-card" style="background:var(--bg-card);">
+          <h3><span>6. 標準能力分級對照（NFPA 2500 / 1006）</span><span class="subtab-pill">人員與隊伍</span></h3>
+          <ul>
+            <li><b>Awareness（認知級）</b>：外圍警戒、辨識倒塌型態與二次崩塌危害，<b>不進入搭設支撐</b>。</li>
+            <li><b>Operations（操作級）</b>：輕木構／輕損磚造建築，可搭設簡易垂直支撐、門窗支撐與基礎枕木堆疊。</li>
+            <li><b>Technician（技術員級）</b>：重木構、無筋磚造 (URM) 與鋼筋混凝土 (RC)，主導 Laced Post、Sloped Floor、Horizontal 與 Raker Shores。</li>
+            <li><b>Structures Specialist (StS)</b>：隨隊結構技師，負責超限載重驗算、非標準倒塌圖說簽核與現場安全監測。</li>
+          </ul>
         </div>
       </div>
     </div>
