@@ -900,14 +900,16 @@
     // =========================================================================
     if (g.type === "v1_t_spot" || g.type === "v2_single_post") {
       const botY = 435;
-      const heightPx = clamp(g.H_total * 0.9, 140, 305);
+      const slopeDeg = g.slope_deg || 0;
+      const headerCm = g.L_header || 90;
+      const scale = Math.min(340 / Math.max(90, headerCm), 295 / Math.max(120, g.H_total));
+      const heightPx = Math.round(g.H_total * scale);
       const topY = botY - heightPx;
       const centerX = 410;
-      const plateW = 210;
-      const postW = g.D_lumber === 15 ? 28 : 20;
-      const plateH = g.D_lumber === 15 ? 22 : 16;
-      const wedgeH = g.type === "v2_single_post" ? 13 : 6;
-      const slopeDeg = g.slope_deg || 0;
+      const plateW = Math.round(headerCm * scale);
+      const postW = clamp(Math.round(g.D_lumber * scale), 12, 24);
+      const plateH = clamp(Math.round(g.D_lumber * scale), 12, 22);
+      const wedgeH = g.type === "v2_single_post" ? clamp(Math.round(5 * scale), 6, 13) : 6;
 
       // 地面混凝土底版
       svg += `<rect x="200" y="${botY}" width="420" height="20" fill="url(#concrete-hatch)" stroke="#64748b"/>`;
@@ -954,14 +956,18 @@
       const thetaRad = (slopeDeg * Math.PI) / 180;
       const centerX = 370;
 
-      // 雙柱外緣間距 S_spacing (預設 60 cm)，對應畫布像素寬度
-      const outerSpanPx = clamp((g.S_spacing || 60) * 1.95, 108, 168);
+      // X 與 Y 採用完全相同的等比例尺度 (1:1 True-to-Scale)
       const overhangCm = g.overhang_cm || 15;
-      const overhangPx = clamp(overhangCm * 1.95, 28, 60);
+      const totalW_cm = (g.S_spacing || 60) + overhangCm * 2;
+      const totalH_cm = g.H_tall || g.H_total;
+      const scale = Math.min(340 / Math.max(90, totalW_cm), 295 / Math.max(120, totalH_cm));
+
+      const outerSpanPx = Math.round((g.S_spacing || 60) * scale);
+      const overhangPx = Math.round(overhangCm * scale);
       const plateW = outerSpanPx + overhangPx * 2;
-      const postW = g.D_lumber === 15 ? 28 : 22;
-      const plateH = g.D_lumber === 15 ? 22 : 16;
-      const wedgeH = 12;
+      const postW = clamp(Math.round(g.D_lumber * scale), 12, 24);
+      const plateH = clamp(Math.round(g.D_lumber * scale), 11, 20);
+      const wedgeH = clamp(Math.round(5 * scale), 6, 12);
 
       const leftPostOuterX = centerX - outerSpanPx / 2;
       const rightPostOuterX = centerX + outerSpanPx / 2;
@@ -970,7 +976,7 @@
       const postCenterSpanPx = rightPostX - leftPostX;
 
       const slopeRisePx = Math.round(postCenterSpanPx * Math.tan(thetaRad));
-      const shortHeightPx = clamp(g.H_total * 0.72, 150, 290 - Math.max(0, slopeRisePx));
+      const shortHeightPx = Math.round(g.H_total * scale);
       const topYLeft = botY - shortHeightPx;
       const topYRight = topYLeft - slopeRisePx;
 
@@ -1074,19 +1080,24 @@
       const botY = 435;
       const slopeDeg = g.slope_deg || 0;
       const thetaRad = (slopeDeg * Math.PI) / 180;
-      const spanPx = clamp(g.S_spacing * 1.4, 120, 250);
-      const overhangPx = clamp(30 * 1.4, 38, 50);
+      // X 與 Y 採用完全相同的等比例尺度，絕不讓 200 cm 看起來比 120 cm 短
+      const totalW_cm = g.L_plate || g.S_spacing + 60;
+      const totalH_cm = g.H_tall || g.H_total;
+      const scale = Math.min(390 / Math.max(120, totalW_cm), 305 / Math.max(150, totalH_cm));
+
+      const spanPx = Math.round(g.S_spacing * scale);
+      const overhangPx = Math.round(30 * scale);
       const plateW = spanPx + overhangPx * 2;
       const slopeRisePx = Math.round(spanPx * Math.tan(thetaRad));
 
-      const shortHeightPx = clamp(g.H_total * 0.56, 135, 290 - Math.max(0, slopeRisePx));
+      const shortHeightPx = Math.round(g.H_total * scale);
       const topYLeft = botY - shortHeightPx;
       const topYRight = topYLeft - slopeRisePx;
 
       const centerX = 410;
-      const postW = g.D_lumber === 15 ? 24 : 18;
-      const plateH = g.D_lumber === 15 ? 20 : 15;
-      const wedgeH = 11;
+      const postW = clamp(Math.round(g.D_lumber * scale), 10, 22);
+      const plateH = clamp(Math.round(g.D_lumber * scale), 10, 18);
+      const wedgeH = clamp(Math.round(5 * scale), 5, 11);
 
       const leftPostX = centerX - spanPx / 2;
       const rightPostX = centerX + spanPx / 2;
@@ -1235,23 +1246,25 @@
     else if (g.type === "v5_box_cribbing") {
       const botY = 432;
       const centerX = 395;
-      const cribW = clamp(g.L_crib * 2.1, 195, 360);
-      const overhangPx = clamp(g.overhang_cm * 2.1, 22, 35);
       const layers = Math.min(14, g.num_layers);
-      const stackHPx = clamp(g.H_total * 1.48, 75, 190);
-      const layerH = stackHPx / layers; // 1 根枕木 (D = 10 cm) 之像素高度
-      const pxPerCmY = layerH / g.D_lumber; // 垂直方向真實每 cm 像素比
-      const pxPerCmX = cribW / g.L_crib; // 水平方向真實每 cm 像素比
+      // X 與 Y 採用完全相同的等比例尺度
+      const scale = Math.min(390 / Math.max(90, g.L_crib), 250 / Math.max(40, g.H_high || g.H_total));
+      const cribW = Math.round(g.L_crib * scale);
+      const overhangPx = Math.round(g.overhang_cm * scale);
+      const stackHPx = Math.round(g.H_total * scale);
+      const layerH = stackHPx / layers;
+      const pxPerCmY = scale;
+      const pxPerCmX = scale;
       const topLowY = botY - stackHPx;
 
-      // 標準楔形木 (30 cm 長 × 5 cm 尾端厚) 的固定不變像素尺寸 (絕不隨斜度變形縮放！)
-      const stdWedgeHPx = 5.0 * pxPerCmY; // 固定為 5 cm (即 10cm 枕木高度的一半)
-      const stdWedgeLenPx = Math.max(46, Math.round(30 * pxPerCmX)); // 固定為 30 cm 長 (即 120cm 枕木長度的 1/4)
+      // 標準楔形木 (30 cm 長 × 5 cm 尾端厚) 等比例映射
+      const stdWedgeHPx = 5.0 * scale;
+      const stdWedgeLenPx = Math.round(30 * scale);
 
       // 地面混凝土底版
       svg += `<rect x="145" y="${botY}" width="510" height="20" fill="url(#concrete-hatch)" stroke="#64748b"/>`;
 
-      const crossBlockW = g.D_lumber === 15 ? 30 : 22;
+      const crossBlockW = clamp(Math.round(g.D_lumber * scale), 14, 30);
       const positions =
         g.members_per_layer === 3
           ? [centerX - cribW / 2 + overhangPx, centerX - crossBlockW / 2, centerX + cribW / 2 - overhangPx - crossBlockW]
@@ -1595,13 +1608,14 @@
     // =========================================================================
     else if (g.type === "v9_window_door") {
       const cx = 410;
-      const openW = clamp(g.W_opening * 1.9, 130, 340);
-      const openH = clamp(g.H_opening * 1.25, 135, 310);
+      const scale = Math.min(410 / Math.max(60, g.W_opening), 295 / Math.max(90, g.H_opening));
+      const openW = Math.round(g.W_opening * scale);
+      const openH = Math.round(g.H_opening * scale);
       const botY = 425;
       const topY = botY - openH;
       const leftX = cx - openW / 2;
       const rightX = cx + openW / 2;
-      const beamThick = g.D_lumber === 15 ? 22 : 16;
+      const beamThick = clamp(Math.round(g.D_lumber * scale), 12, 24);
 
       // 外圍受損牆體開口
       svg += `<rect x="${leftX - 36}" y="${topY - 24}" width="${openW + 72}" height="${openH + 48}" fill="none" stroke="#64748b" stroke-width="16" stroke-dasharray="14,6"/>`;
@@ -1655,14 +1669,16 @@
     ) {
       const wallX = 215;
       const botY = 430;
-      const insHeightPx = clamp(g.H_insertion * 0.72, 115, 295);
-      const insY = botY - insHeightPx;
       const thetaRad = (g.angle_deg * Math.PI) / 180;
-      const groundSpanPx = clamp(Math.round(insHeightPx / Math.tan(thetaRad)), 85, 340);
+      // X 與 Y 採用完全相同的等比例尺度，確保 45° / 60° 幾何與水平/垂直長度完全真實！
+      const scale = Math.min(390 / Math.max(120, g.D_ground + 75), 295 / Math.max(120, g.H_insertion + 40));
+      const insHeightPx = Math.round(g.H_insertion * scale);
+      const insY = botY - insHeightPx;
+      const groundSpanPx = Math.round(insHeightPx / Math.tan(thetaRad));
       const footX = wallX + groundSpanPx;
       const isFlying = g.type === "l3_flying_raker";
       const flyGapCm = isFlying ? g.H_fly_gap || Math.round(g.H_insertion * 0.38) : 0;
-      const flyGapPx = isFlying ? clamp(Math.round(insHeightPx * 0.42), 55, 115) : 0;
+      const flyGapPx = isFlying ? Math.round(flyGapCm * scale) : 0;
       const wallPlateBotY = botY - flyGapPx;
 
       // 受損牆體與地面
@@ -1792,14 +1808,16 @@
     // =========================================================================
     else if (g.type === "l5_horizontal_shore" || g.type === "l6_trench_horizontal") {
       const cx = 410;
-      const spanPx = clamp(g.W_span * 1.15, 140, 390);
-      const wallHPx = clamp(g.H_wall * 0.92, 180, 320);
+      // X 與 Y 採用完全相同的等比例尺度，絕不讓 200 cm 看起來比 120 cm 短
+      const scale = Math.min(430 / Math.max(100, g.W_span), 305 / Math.max(150, g.H_wall));
+      const spanPx = Math.round(g.W_span * scale);
+      const wallHPx = Math.round(g.H_wall * scale);
       const botY = 430;
       const topY = botY - wallHPx;
       const leftWallX = cx - spanPx / 2;
       const rightWallX = cx + spanPx / 2;
       const layers = g.strut_layers;
-      const memberW = g.D_lumber === 15 ? 22 : 16;
+      const memberW = clamp(Math.round(g.D_lumber * scale), 12, 24);
 
       // 左右平行危牆
       svg += `<rect x="${leftWallX - 26}" y="${topY}" width="26" height="${wallHPx}" fill="url(#concrete-hatch)" stroke="#64748b"/>`;
